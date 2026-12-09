@@ -229,7 +229,8 @@ var exam = [
   { q: "4. How can students practice Green Skills inside their school?", opts: [["A) Turning off fans/lights when leaving and using steel bottles", 20], ["B) Leaving classroom AC and lights running all day", 0], ["C) Throwing e-waste into regular dustbins", 0]] },
   { q: "5. What is 'Sustainable Development'?", opts: [["A) Meeting present needs without compromising future generations", 20], ["B) Using up all natural resources right now", 0], ["C) Ignoring climate change for short-term profit", 0]] }
 ];
-var idx = 0, total = 0;
+var idx = 0;
+var total = 0;
 
 function renderQuestion() {
   var box = document.getElementById('quiz-body');
