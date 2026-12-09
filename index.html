@@ -1,101 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[SYSTEM] GREEN SKILLS AWAKENING</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<style>
-  :root {
-    --bg: #020510;
-    --blue: #00e5ff;
-    --green: #00ff9d;
-    --danger: #ff2a5f;
-    --panel: rgba(6, 15, 34, 0.94);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background-color: var(--bg);
-    color: #e2e8f0;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1.15rem;
-    overflow-x: hidden;
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.2), transparent 60%),
-      linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
-    background-size: 100% 100%, 36px 36px, 36px 36px;
-  }
-  #fire-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  .container { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 26px 18px; }
-  .shake { animation: shakeAnim 0.35s both; }
-  @keyframes shakeAnim {
-    10%, 90% { transform: translate3d(-3px, 0, 0); }
-    20%, 80% { transform: translate3d(5px, 0, 0); }
-    30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
-    40%, 60% { transform: translate3d(7px, 0, 0); }
-  }
-  .sys-window {
-    background: var(--panel);
-    border: 2px solid var(--blue);
-    box-shadow: 0 0 30px rgba(0, 229, 255, 0.35), inset 0 0 22px rgba(0, 255, 157, 0.12);
-    padding: 24px;
-    margin-bottom: 28px;
-    position: relative;
-    border-radius: 6px;
-  }
-  .sys-alert-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.45);
-    padding-bottom: 10px; margin-bottom: 18px;
-    font-family: 'Orbitron', sans-serif; color: var(--blue);
-    letter-spacing: 1.5px; font-size: 0.88rem;
-  }
-  .blink { animation: pulse 1s infinite; color: var(--green); }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
-  .hero-art { width: 100%; border: 2px solid var(--green); box-shadow: 0 0 35px rgba(0, 255, 157, 0.45); border-radius: 6px; }
-  h1 {
-    font-family: 'Orbitron', sans-serif; font-size: 2.1rem; font-weight: 900;
-    background: linear-gradient(90deg, #ffffff, var(--green), var(--blue));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    line-height: 1.2; margin: 10px 0;
-  }
-  .stat-row { display: flex; justify-content: space-between; margin: 10px 0 5px; font-weight: 700; color: var(--green); }
-  .bar-bg { height: 13px; background: #091124; border: 1px solid var(--blue); border-radius: 4px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); box-shadow: 0 0 12px var(--green); transition: width 0.45s ease; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-  .skill-card {
-    background: rgba(11, 27, 54, 0.95); border: 1px solid rgba(0, 255, 157, 0.45);
-    padding: 20px; border-radius: 6px; transition: 0.25s;
-  }
-  .skill-card:hover { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 0 22px rgba(0, 255, 157, 0.35); }
-  .skill-card.purified { border-color: var(--green); background: rgba(0, 255, 157, 0.08); }
-  .skill-card h3 { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.05rem; margin-bottom: 8px; }
-  .sys-btn {
-    background: rgba(0, 255, 157, 0.12); color: var(--green); border: 2px solid var(--green);
-    padding: 12px 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.85rem;
-    cursor: pointer; margin-top: 14px; width: 100%; border-radius: 4px; transition: 0.2s; letter-spacing: 1px;
-  }
-  .sys-btn:hover:not(:disabled) { background: var(--green); color: #020510; box-shadow: 0 0 22px var(--green); }
-  .sys-btn:disabled { opacity: 0.65; cursor: default; border-color: var(--blue); color: var(--blue); }
-  .q-btn {
-    display: block; width: 100%; text-align: left; padding: 14px 18px; margin: 10px 0;
-    background: rgba(0, 229, 255, 0.09); border: 1px solid var(--blue); border-radius: 4px;
-    color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 600;
-    cursor: pointer; transition: 0.2s;
-  }
-  .q-btn:hover { background: rgba(0, 255, 157, 0.25); border-color: var(--green); transform: translateX(8px); }
-  #toast {
-    position: fixed; bottom: 25px; right: 25px; z-index: 99;
-    background: rgba(4, 15, 34, 0.96); border: 2px solid var(--green);
-    color: var(--green); font-family: 'Orbitron', sans-serif; font-size: 0.85rem;
-    padding: 14px 20px; border-radius: 6px; box-shadow: 0 0 25px rgba(0, 255, 157, 0.6);
-    display: none;
-  }
-  @media(max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[SYSTEM] GREEN SKILLS AWAKENING</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020510;
+      --blue: #00e5ff;
+      --green: #00ff9d;
+      --danger: #ff2a5f;
+      --panel: rgba(6, 15, 34, 0.94);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.15rem;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.22), transparent 60%),
+        linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+    #fire-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .container { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 26px 18px; }
+    .shake { animation: shakeAnim 0.35s both; }
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(5px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+      40%, 60% { transform: translate3d(7px, 0, 0); }
+    }
+    .sys-window {
+      background: var(--panel);
+      border: 2px solid var(--blue);
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.35), inset 0 0 22px rgba(0, 255, 157, 0.12);
+      padding: 24px;
+      margin-bottom: 28px;
+      position: relative;
+      border-radius: 6px;
+    }
+    .sys-window::before, .sys-window::after {
+      content: ''; position: absolute; width: 18px; height: 18px; border: 3px solid var(--green);
+    }
+    .sys-window::before { top: -4px; left: -4px; border-right: none; border-bottom: none; }
+    .sys-window::after { bottom: -4px; right: -4px; border-left: none; border-top: none; }
+    .sys-alert-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.45);
+      padding-bottom: 10px; margin-bottom: 18px;
+      font-family: 'Orbitron', sans-serif; color: var(--blue);
+      letter-spacing: 1.5px; font-size: 0.88rem;
+    }
+    .blink { animation: pulse 1s infinite; color: var(--green); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
+    .hero-art { width: 100%; border: 2px solid var(--green); box-shadow: 0 0 35px rgba(0, 255, 157, 0.45); border-radius: 6px; }
+    h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 2.1rem; font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, var(--green), var(--blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.2; margin: 10px 0;
+    }
+    .stat-row { display: flex; justify-content: space-between; margin: 10px 0 5px; font-weight: 700; color: var(--green); }
+    .bar-bg { height: 13px; background: #091124; border: 1px solid var(--blue); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); box-shadow: 0 0 12px var(--green); transition: width 0.45s ease; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .skill-card {
+      background: rgba(11, 27, 54, 0.95); border: 1px solid rgba(0, 255, 157, 0.45);
+      padding: 20px; border-radius: 6px; transition: 0.25s;
+    }
+    .skill-card:hover { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 0 22px rgba(0, 255, 157, 0.35); }
+    .skill-card.purified { border-color: var(--green); background: rgba(0, 255, 157, 0.08); }
+    .skill-card h3 { font-family: 'Orbitron', sans-serif; color: var(--green); font-size: 1.05rem; margin-bottom: 8px; }
+    .sys-btn {
+      background: rgba(0, 255, 157, 0.12); color: var(--green); border: 2px solid var(--green);
+      padding: 12px 16px; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.85rem;
+      cursor: pointer; margin-top: 14px; width: 100%; border-radius: 4px; transition: 0.2s; letter-spacing: 1px;
+    }
+    .sys-btn:hover:not(:disabled) { background: var(--green); color: #020510; box-shadow: 0 0 22px var(--green); }
+    .sys-btn:disabled { opacity: 0.65; cursor: default; border-color: var(--blue); color: var(--blue); }
+    .q-btn {
+      display: block; width: 100%; text-align: left; padding: 14px 18px; margin: 10px 0;
+      background: rgba(0, 229, 255, 0.09); border: 1px solid var(--blue); border-radius: 4px;
+      color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .q-btn:hover { background: rgba(0, 255, 157, 0.25); border-color: var(--green); transform: translateX(8px); }
+    #toast {
+      position: fixed; bottom: 25px; right: 25px; z-index: 99;
+      background: rgba(4, 15, 34, 0.96); border: 2px solid var(--green);
+      color: var(--green); font-family: 'Orbitron', sans-serif; font-size: 0.85rem;
+      padding: 14px 20px; border-radius: 6px; box-shadow: 0 0 25px rgba(0, 255, 157, 0.6);
+      display: none;
+    }
+    @media(max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body id="main-body">
 
@@ -121,7 +126,7 @@
         <p style="font-size:0.95rem; color:#94a3b8; margin-top:10px;">Click the <strong>[ATTACK]</strong> buttons below to unleash skills and purify the 4 Bosses!</p>
       </div>
       <div>
-        <img src="hero.png" alt="Shadow Monarch of Earth" class="hero-art">
+        <img src="hero.png" alt="Shadow Monarch of Earth" class="hero-art" />
       </div>
     </div>
   </div>
@@ -175,158 +180,3 @@
       </div>
       <div class="skill-card">
         <h3>3Rs AND UPCYCLING</h3>
-        <p style="color:#94a3b8; font-size:0.98rem;"><strong>Reduce, Reuse, Recycle:</strong> Turning waste into raw materials for zero landfills.</p>
-      </div>
-      <div class="skill-card">
-        <h3>GREEN CAREERS</h3>
-        <p style="color:#94a3b8; font-size:0.98rem;"><strong>Solar Engineers, Eco-Architects, and Organic Farmers</strong> building sustainable cities.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="sys-window">
-    <div class="sys-alert-bar">
-Use code with caution.
-◈ [HUNTER ASSOCIATION RANK EVALUATION]
-5 TRIALS
-
-
-var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playSlashSFX() {
-if (audioCtx.state === 'suspended') audioCtx.resume();
-var osc = audioCtx.createOscillator();
-var gain = audioCtx.createGain();
-osc.type = 'sawtooth';
-osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.25);
-gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-osc.connect(gain); gain.connect(audioCtx.destination);
-osc.start(); osc.stop(audioCtx.currentTime + 0.25);
-}
-function playLevelUpSFX() {
-if (audioCtx.state === 'suspended') audioCtx.resume();
-[440, 554, 659, 880].forEach(function(freq, i) {
-var osc = audioCtx.createOscillator();
-var gain = audioCtx.createGain();
-osc.type = 'triangle';
-osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
-gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.08);
-gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.08 + 0.3);
-osc.connect(gain); gain.connect(audioCtx.destination);
-osc.start(audioCtx.currentTime + i * 0.08);
-osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
-});
-}
-var canvas = document.getElementById('fire-canvas');
-var ctx = canvas.getContext('2d');
-function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-resize(); window.addEventListener('resize', resize);
-var flames = [];
-for (var i = 0; i < 80; i++) {
-flames.push({
-x: Math.random() * canvas.width,
-y: Math.random() * canvas.height,
-r: Math.random() * 4.5 + 1.5,
-vy: Math.random() * 2.4 + 0.9,
-vx: (Math.random() - 0.5) * 0.8,
-color: Math.random() > 0.35 ? 'rgba(0, 255, 157, 0.7)' : 'rgba(0, 229, 255, 0.65)'
-});
-}
-function animateFire() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-for (var i = 0; i < flames.length; i++) {
-var f = flames[i];
-ctx.beginPath();
-ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-ctx.fillStyle = f.color;
-ctx.shadowBlur = 14;
-ctx.shadowColor = f.color;
-ctx.fill();
-f.y -= f.vy;
-f.x += Math.sin(f.y * 0.03) * 0.6 + f.vx;
-if (f.y < -10) { f.y = canvas.height + 10; f.x = Math.random() * canvas.width; }
-}
-requestAnimationFrame(animateFire);
-}
-animateFire();
-function showToast(msg) {
-var t = document.getElementById('toast');
-t.innerText = msg;
-t.style.display = 'block';
-clearTimeout(window.toastTimer);
-window.toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
-}
-var xp = 20;
-var defeated = {};
-function raidBoss(id, skill) {
-if (defeated[id]) return;
-defeated[id] = true;
-playSlashSFX();
-var body = document.getElementById('main-body');
-body.classList.remove('shake');
-void body.offsetWidth;
-body.classList.add('shake');
-document.getElementById('b' + id + '-bar').style.width = '0%';
-var txt = document.getElementById('b' + id + '-txt');
-txt.innerText = 'PURIFIED BY ' + skill + '!';
-txt.style.color = '#00ff9d';
-document.getElementById('card-' + id).classList.add('purified');
-var btn = document.getElementById('btn-' + id);
-btn.innerText = 'BOSS DEFEATED (+20 XP)';
-btn.disabled = true;
-xp = Math.min(100, xp + 20);
-document.getElementById('xp-bar').style.width = xp + '%';
-if (xp >= 100) {
-document.getElementById('xp-text').innerText = 'MAX LEVEL [S-RANK MONARCH]';
-setTimeout(playLevelUpSFX, 300);
-showToast('AWAKENED: S-RANK SHADOW MONARCH OF EARTH!');
-} else {
-document.getElementById('xp-text').innerText = 'LVL 0' + Math.floor(xp / 20) + ' (' + xp + '%)';
-showToast('CRITICAL HIT! +20 ECO-MANA');
-}
-}
-var exam = [
-{ q: "1. What is the primary goal of 'Green Skills' in Class 9?", opts: [["A) Using knowledge and tech to protect the environment and live sustainably", 20], ["B) Increasing factory smoke for faster production", 0], ["C) Using more single-use plastic products", 5]] },
-{ q: "2. Which of these is a 100% clean, renewable energy source?", opts: [["A) Solar and Wind Energy", 20], ["B) Coal and Petroleum", 0], ["C) Natural Gas", 5]] },
-{ q: "3. What do the 3Rs of Green Skills stand for?", opts: [["A) Reduce, Reuse, Recycle", 20], ["B) Run, Rest, Repeat", 0], ["C) Read, React, Record", 0]] },
-{ q: "4. How can students apply Green Skills in school daily?", opts: [["A) Switching off fans/lights when leaving and carrying steel bottles", 20], ["B) Leaving classroom lights on during lunch", 0], ["C) Throwing e-waste in regular bins", 0]] },
-{ q: "5. What is a 'Green Economy'?", opts: [["A) Economic growth that reduces carbon emissions and pollution", 20], ["B) Printing money on green paper", 0], ["C) Cutting forests to build malls", 0]] }
-];
-var idx = 0, total = 0;
-function renderQuestion() {
-var box = document.getElementById('quiz-body');
-if (idx < exam.length) {
-var html = '';
-html += 'TRIAL ' + (idx + 1) + ' OF 5';
-html += 'SCORE: ' + total + ' PTS';
-html += '' + exam[idx].q + '';
-for (var i = 0; i < exam[idx].opts.length; i++) {
-var o = exam[idx].opts[i];
-html += '' + o[0] + '';
-}
-box.innerHTML = html;
-} else {
-playLevelUpSFX();
-var rank = 'C-RANK HUNTER';
-if (total >= 90) rank = 'S-RANK SHADOW MONARCH OF EARTH';
-else if (total >= 60) rank = 'A-RANK ECO-GUARDIAN';
-box.innerHTML = '[EVALUATION COMPLETE]' +
-'' + rank + '' +
-'FINAL ECO-MANA SCORE: ' + total + ' / 100' +
-'[RE-EVALUATE NEXT HUNTER]';
-}
-}
-function answerQ(pts) {
-playSlashSFX();
-total += pts;
-idx++;
-showToast(pts === 20 ? 'CRITICAL HIT! +20 PTS' : (pts > 0 ? 'PARTIAL HIT! +5 PTS' : 'MISS! 0 PTS'));
-renderQuestion();
-}
-function restartExam() {
-idx = 0;
-total = 0;
-renderQuestion();
-}
-renderQuestion();
