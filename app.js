@@ -1,7 +1,6 @@
 var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 var bgmPlaying = false;
 var bgmTimer = null;
-
 function toggleBGM() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   var btn = document.getElementById('bgm-btn');
@@ -18,17 +17,13 @@ function toggleBGM() {
     clearInterval(bgmTimer);
   }
 }
-
 function startEpicAnimeBGM() {
   var bassSeq = [73.42, 73.42, 73.42, 73.42, 58.27, 58.27, 49.00, 55.00];
-  var leadSeq = [293.66, 349.23, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63,
-                 293.66, 349.23, 440.00, 587.33, 523.25, 466.16, 440.00, 415.30];
+  var leadSeq = [293.66, 349.23, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63, 293.66, 349.23, 440.00, 587.33, 523.25, 466.16, 440.00, 415.30];
   var step = 0;
-
   bgmTimer = setInterval(function() {
     if (!bgmPlaying) return;
     var now = audioCtx.currentTime;
-
     var bassOsc = audioCtx.createOscillator();
     var bassGain = audioCtx.createGain();
     bassOsc.type = 'sawtooth';
@@ -39,7 +34,6 @@ function startEpicAnimeBGM() {
     bassGain.connect(audioCtx.destination);
     bassOsc.start(now);
     bassOsc.stop(now + 0.16);
-
     var leadOsc = audioCtx.createOscillator();
     var leadGain = audioCtx.createGain();
     leadOsc.type = 'triangle';
@@ -50,7 +44,6 @@ function startEpicAnimeBGM() {
     leadGain.connect(audioCtx.destination);
     leadOsc.start(now);
     leadOsc.stop(now + 0.17);
-
     if (step % 4 === 0) {
       var kickOsc = audioCtx.createOscillator();
       var kickGain = audioCtx.createGain();
@@ -64,7 +57,6 @@ function startEpicAnimeBGM() {
       kickOsc.start(now);
       kickOsc.stop(now + 0.15);
     }
-
     if (step % 4 === 2) {
       var snareOsc = audioCtx.createOscillator();
       var snareGain = audioCtx.createGain();
@@ -78,11 +70,9 @@ function startEpicAnimeBGM() {
       snareOsc.start(now);
       snareOsc.stop(now + 0.1);
     }
-
     step++;
   }, 175);
 }
-
 function playSlashSFX() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   var now = audioCtx.currentTime;
@@ -98,7 +88,6 @@ function playSlashSFX() {
   osc.start(now);
   osc.stop(now + 0.25);
 }
-
 function playVictorySFX() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   var notes = [440, 554.37, 659.25, 880, 1108.73];
@@ -116,7 +105,6 @@ function playVictorySFX() {
     osc.stop(now + 0.35);
   });
 }
-
 var canvas = document.getElementById('fire-canvas');
 var ctx = canvas.getContext('2d');
 function resize() {
@@ -125,7 +113,6 @@ function resize() {
 }
 resize();
 window.addEventListener('resize', resize);
-
 var flames = [];
 for (var i = 0; i < 85; i++) {
   flames.push({
@@ -137,7 +124,6 @@ for (var i = 0; i < 85; i++) {
     color: Math.random() > 0.35 ? 'rgba(0, 255, 157, 0.7)' : 'rgba(0, 229, 255, 0.65)'
   });
 }
-
 function animateFire() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (var i = 0; i < flames.length; i++) {
@@ -158,7 +144,6 @@ function animateFire() {
   requestAnimationFrame(animateFire);
 }
 animateFire();
-
 function showToast(msg) {
   var t = document.getElementById('toast');
   if (!t) return;
@@ -169,14 +154,11 @@ function showToast(msg) {
     t.style.display = 'none';
   }, 2600);
 }
-
 var bossHP = { 1: 100, 2: 100, 3: 100 };
 var xp = 10;
 var combo = 0;
-
 function hitBoss(bossId, dmg, skillName, btnEl) {
   if (bossHP[bossId] <= 0) return;
-
   playSlashSFX();
   var body = document.getElementById('main-body');
   if (body) {
@@ -184,23 +166,18 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
     void body.offsetWidth;
     body.classList.add('shake');
   }
-
   btnEl.disabled = true;
   btnEl.innerText = 'EXECUTED: ' + skillName;
-
   combo++;
   var comboEl = document.getElementById('hud-combo');
   if (comboEl) comboEl.innerText = combo + 'x COMBO';
-
   bossHP[bossId] = Math.max(0, bossHP[bossId] - dmg);
   document.getElementById('hp-bar-' + bossId).style.width = bossHP[bossId] + '%';
   document.getElementById('hp-txt-' + bossId).innerText = 'HP: ' + bossHP[bossId] + '%';
-
   xp = Math.min(100, xp + 10);
   document.getElementById('xp-bar').style.width = xp + '%';
   var manaEl = document.getElementById('hud-mana');
   if (manaEl) manaEl.innerText = 'MANA: ' + xp + '%';
-
   if (bossHP[bossId] === 0) {
     playVictorySFX();
     var arena = document.getElementById('arena-' + bossId);
@@ -211,7 +188,6 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
   } else {
     showToast('CRITICAL HIT! -' + dmg + ' HP (' + combo + 'x COMBO)');
   }
-
   var xpTextEl = document.getElementById('xp-text');
   var rankEl = document.getElementById('hud-rank');
   if (xp >= 100) {
@@ -221,7 +197,6 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
     if (xpTextEl) xpTextEl.innerText = 'LVL 0' + Math.ceil(xp / 20) + ' (' + xp + '%)';
   }
 }
-
 var exam = [
   { q: "1. What is the main purpose of 'Green Skills' in Class 9?", opts: [["A) Using knowledge and eco-tech to protect nature and live sustainably", 20], ["B) Burning more fossil fuels for faster factories", 0], ["C) Increasing single-use plastic production", 5]] },
   { q: "2. Which sector is a major part of India's Green Economy?", opts: [["A) Solar and Wind Renewable Energy", 20], ["B) Coal Mining and Oil Refining", 0], ["C) Deforestation for Landfills", 5]] },
@@ -231,7 +206,6 @@ var exam = [
 ];
 var idx = 0;
 var total = 0;
-
 function renderQuestion() {
   var box = document.getElementById('quiz-body');
   if (!box) return;
@@ -256,7 +230,6 @@ function renderQuestion() {
       '<button class="atk-btn" style="margin-top:15px; width:260px;" onclick="restartExam()">[RE-EVALUATE NEXT HUNTER]</button>';
   }
 }
-
 function answerQ(pts) {
   playSlashSFX();
   total += pts;
@@ -264,11 +237,10 @@ function answerQ(pts) {
   showToast(pts === 20 ? 'CRITICAL HIT! +20 PTS' : (pts > 0 ? 'PARTIAL HIT! +5 PTS' : 'MISS! 0 PTS'));
   renderQuestion();
 }
-
-Use code with caution.
 function restartExam() {
-idx = 0;
-total = 0;
+  idx = 0;
+  total = 0;
+Use code with caution.
 renderQuestion();
 }
 renderQuestion();
