@@ -4,1043 +4,127 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SYSTEM // PROJECT NEO-TERRA</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css" />
   <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --cyan: #00f0ff;
-      --blue-glow: rgba(0, 170, 255, 0.55);
-      --green: #00ff88;
-      --danger: #ff3b5c;
-      --panel-bg: rgba(7, 14, 28, 0.9);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Rajdhani', sans-serif;
-      background: #040812;
-      color: #e6f7ff;
-      min-height: 100vh;
-      overflow-x: hidden;
-      touch-action: manipulation;
-    }
-
-    .bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background: url('bg-banner.png') center/cover no-repeat;
-      filter: brightness(0.42);
-      transition: background-image 0.5s ease;
-    }
-
-    body.in-battle .bg-layer {
-      background-image: url('arena-bg.png');
-      filter: brightness(0.55);
-    }
-
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0, 240, 255, 0.04) 4px);
-    }
-
-    /* Header HUD */
-    .sys-header {
-      max-width: 1050px;
-      margin: 18px auto 0;
-      padding: 0 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .sys-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .sys-tag {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.85rem;
-      letter-spacing: 2px;
-      color: var(--cyan);
-      text-shadow: 0 0 10px var(--blue-glow);
-    }
-
-    .player-hud {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel-bg);
-      border: 1px solid var(--cyan);
-      box-shadow: 0 0 15px var(--blue-glow);
-      padding: 8px 14px;
-      border-radius: 6px;
-    }
-
-    .hero-avatar {
-      width: 54px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 2px solid var(--green);
-      box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
-    }
-
-    .hud-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.85rem;
-      margin-bottom: 6px;
-    }
-
-    .neon-cyan { color: var(--cyan); }
-
-    .lvl-pill {
-      background: var(--cyan);
-      color: #020813;
-      padding: 1px 6px;
-      border-radius: 3px;
-      font-weight: 900;
-      margin-left: 6px;
-    }
-
-    .bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-top: 3px;
-    }
-
-    .bar-track {
-      width: 150px;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      transition: width 0.35s ease;
-    }
-
-    .hp-fill {
-      background: linear-gradient(90deg, #00c853, var(--green));
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    .xp-fill {
-      background: linear-gradient(90deg, #0077ff, var(--cyan));
-      box-shadow: 0 0 8px var(--cyan);
-    }
-
-    /* Holographic System Window */
-    .sys-window {
-      position: relative;
-      z-index: 10;
-      max-width: 1050px;
-      margin: 20px auto 40px;
-      padding: 28px;
-      background: var(--panel-bg);
-      border: 1px solid rgba(0, 240, 255, 0.5);
-      box-shadow: 0 0 30px rgba(0, 170, 255, 0.28), inset 0 0 25px rgba(0, 240, 255, 0.12);
-      backdrop-filter: blur(8px);
-    }
-
-    .corner {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border: 3px solid var(--cyan);
-      pointer-events: none;
-    }
-
-    .tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
-    .tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
-    .bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
-    .br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
-
-    .screen {
-      display: none;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .sys-heading {
-      font-family: 'Orbitron', sans-serif;
-      text-align: center;
-      color: var(--cyan);
-      font-size: 1.65rem;
-      letter-spacing: 2px;
-      text-shadow: 0 0 14px var(--blue-glow);
-    }
-
-    .sys-sub {
-      text-align: center;
-      font-size: 1.15rem;
-      margin: 8px 0 20px;
-      color: #bfe8ff;
-    }
-
-    /* Touch-Friendly Buttons */
-    button, .sys-btn, .opt-btn {
-      touch-action: manipulation;
-      user-select: none;
-      cursor: pointer;
-      position: relative;
-      z-index: 20;
-    }
-
-    .start-hero-box {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .sys-btn {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 700;
-      letter-spacing: 1px;
-      background: rgba(0, 240, 255, 0.14);
-      color: var(--cyan);
-      border: 1px solid var(--cyan);
-      padding: 13px 20px;
-      transition: all 0.2s;
-      text-shadow: 0 0 8px var(--blue-glow);
-    }
-
-    .sys-btn:hover, .sys-btn:active {
-      background: var(--cyan);
-      color: #030914;
-      box-shadow: 0 0 18px var(--cyan);
-    }
-
-    .sys-btn.small {
-      padding: 8px 14px;
-      font-size: 0.85rem;
-    }
-
-    .mega-start {
-      font-size: 1.1rem;
-      padding: 16px 30px;
-      background: linear-gradient(90deg, rgba(0, 240, 255, 0.22), rgba(0, 255, 136, 0.22));
-      border: 2px solid var(--green);
-      color: #ffffff;
-      box-shadow: 0 0 22px rgba(0, 255, 136, 0.45);
-    }
-
-    .mega-start:hover, .mega-start:active {
-      background: var(--green);
-      color: #020813;
-    }
-
-    .fight-btn {
-      border-color: var(--danger);
-      color: #ff8fa3;
-      background: rgba(255, 59, 92, 0.16);
-      text-shadow: 0 0 8px rgba(255, 59, 92, 0.6);
-    }
-
-    .fight-btn:hover, .fight-btn:active {
-      background: var(--danger);
-      color: #ffffff;
-      box-shadow: 0 0 20px var(--danger);
-    }
-
-    /* Quest Cards */
-    .quest-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    .quest-card {
-      background: rgba(10, 22, 42, 0.92);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 20px;
-      border-radius: 6px;
-      text-align: center;
-    }
-
-    .q-chap {
-      font-family: 'Orbitron', sans-serif;
-      color: var(--green);
-      font-size: 0.85rem;
-    }
-
-    .quest-card h3 {
-      font-family: 'Orbitron', sans-serif;
-      margin: 8px 0;
-      font-size: 1.1rem;
-    }
-
-    .quest-card p {
-      margin-bottom: 16px;
-      font-size: 1.05rem;
-    }
-
-    /* Multi-Slide Deck Stage */
-    .slide-stage {
-      background: rgba(6, 16, 32, 0.94);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      border-radius: 8px;
-      padding: 24px;
-      margin: 12px 0 20px;
-    }
-
-    .slide-badge {
-      display: inline-block;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
-      background: rgba(0, 240, 255, 0.16);
-      color: var(--cyan);
-      border: 1px solid var(--cyan);
-      padding: 3px 10px;
-      border-radius: 4px;
-      margin-bottom: 8px;
-    }
-
-    .theory-title {
-      font-family: 'Orbitron', sans-serif;
-      color: var(--green);
-      font-size: 1.55rem;
-      margin: 6px 0 12px;
-      text-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
-    }
-
-    .slide-bullets {
-      list-style: none;
-      margin: 14px 0 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .slide-bullets li {
-      font-size: 1.2rem;
-      line-height: 1.45;
-      padding-left: 22px;
-      position: relative;
-      color: #eaf8ff;
-    }
-
-    .slide-bullets li::before {
-      content: "▸";
-      position: absolute;
-      left: 0;
-      color: var(--green);
-      font-weight: 900;
-    }
-
-    .script-box {
-      background: rgba(0, 255, 136, 0.08);
-      border-left: 4px solid var(--green);
-      padding: 14px 16px;
-      border-radius: 4px;
-    }
-
-    .script-label {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.8rem;
-      color: var(--green);
-      margin-bottom: 5px;
-    }
-
-    .script-box p {
-      font-size: 1.08rem;
-      color: #d8ffea;
-      font-style: italic;
-      line-height: 1.45;
-    }
-
-    .theory-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      border-top: 1px solid rgba(0, 240, 255, 0.25);
-      padding-top: 18px;
-    }
-
-    .slide-dots {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid var(--cyan);
-    }
-
-    .dot.active {
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
-
-    /* Badge Rack */
-    .badge-rack {
-      margin-top: 28px;
-      border-top: 1px solid rgba(0, 240, 255, 0.25);
-      padding-top: 20px;
-      text-align: center;
-    }
-
-    .rack-title {
-      font-family: 'Orbitron', sans-serif;
-      color: var(--cyan);
-      margin-bottom: 14px;
-      letter-spacing: 1.5px;
-    }
-
-    .badges {
-      display: flex;
-      justify-content: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .badge-slot {
-      width: 140px;
-      padding: 10px;
-border: 1px solid rgba(0, 240, 255, 0.3);
-background: rgba(5, 12, 24, 0.85);
-border-radius: 6px;
-}
-.badge-slot img {
-width: 100%;
-border-radius: 4px;
-transition: filter 0.4s;
-}
-.badge-slot.locked img {
-filter: grayscale(100%) brightness(0.25);
-}
-.badge-slot span {
-display: block;
-margin-top: 6px;
-font-family: 'Orbitron', sans-serif;
-font-size: 0.75rem;
-color: var(--green);
-}
-.badge-slot.locked span {
-color: #6c8499;
-}
-/* Battle Arena */
-.battle-top {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 14px;
-gap: 10px;
-}
-.boss-title {
-font-family: 'Orbitron', sans-serif;
-color: var(--danger);
-font-size: 1.15rem;
-text-shadow: 0 0 12px rgba(255, 59, 92, 0.7);
-}
-.arena-stage {
-text-align: center;
-margin-bottom: 18px;
-}
-.boss-sprite {
-max-width: 460px;
-width: 100%;
-border-radius: 8px;
-border: 2px solid var(--danger);
-box-shadow: 0 0 25px rgba(255, 59, 92, 0.45);
-}
-.boss-sprite.hit {
-animation: shake 0.35s ease;
-filter: brightness(1.8);
-}
-@keyframes shake {
-0%, 100% { transform: translateX(0); }
-25% { transform: translateX(-10px); }
-75% { transform: translateX(10px); }
-}
-.boss-hp-box {
-max-width: 460px;
-margin: 10px auto 0;
-}
-.boss-hp-label {
-font-family: 'Orbitron', sans-serif;
-font-size: 0.85rem;
-margin-bottom: 4px;
-color: #ff8fa3;
-}
-.boss-track {
-width: 100%;
-height: 12px;
-}
-.boss-fill {
-background: linear-gradient(90deg, #ff1744, #ff6d00);
-box-shadow: 0 0 10px var(--danger);
-}
-.combat-panel {
-background: rgba(4, 10, 22, 0.94);
-border: 1px solid var(--cyan);
-padding: 18px;
-border-radius: 6px;
-}
-.combat-log {
-color: var(--green);
-font-weight: 700;
-margin-bottom: 10px;
-font-size: 1.05rem;
-}
-.question-box {
-font-size: 1.25rem;
-font-weight: 700;
-margin-bottom: 14px;
-color: #ffffff;
-}
-.options-grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-gap: 10px;
-}
-.opt-btn {
-text-align: left;
-font-family: 'Rajdhani', sans-serif;
-font-size: 1.15rem;
-font-weight: 700;
-background: rgba(0, 170, 255, 0.14);
-color: #e6f7ff;
-border: 1px solid rgba(0, 240, 255, 0.45);
-padding: 14px 16px;
-border-radius: 4px;
-transition: 0.2s;
-}
-.opt-btn:hover, .opt-btn:active {
-background: rgba(0, 240, 255, 0.32);
-border-color: var(--cyan);
-}
-
-
-
-
-[ SYSTEM NOTIFICATION: GREEN SKILLS AWAKENING ]
-🔊 BGM: ON
-PLAYER: ECO-GUARDIAN LVL 1
-
-HP
-
-
-
-XP
-
-
-
-
-! DAILY QUEST: SAVE THE BIOSPHERE !
-Master each Green Skills Briefing to unlock combat spells and defeat the 3 Calamity Bosses.
-▶ START SEMINAR (CHAPTER I BRIEFING)
-CHAPTER I (4 SLIDES)
-RENEWABLE ENERGY
-Boss: Smog Hydra
-[ JUMP TO CH. I ]
-
-
-CHAPTER II (3 SLIDES)
-WASTE & CIRCULAR ECONOMY
-Boss: Toxic E-Waste Golem
-[ JUMP TO CH. II ]
-
-
-CHAPTER III (3 SLIDES)
-WATER & FOREST CONSERVATION
-Boss: Drought Leviathan
-[ JUMP TO CH. III ]
-
-[ UNLOCKED VICTORY BADGES ]
-
-LOCKED
-LOCKED
-LOCKED
-
-< HUB
-[ CHAPTER I // SLIDE 1 OF 4 ]
-CONCEPT INTEL
-WHAT IS THE SMOG HYDRA?
-🎙️ PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):
-< PREV SLIDE
-
-NEXT SLIDE >
-< REVIEW SLIDES
-[BOSS] SMOG HYDRA
-BOSS HP: 100%
-
-
-A Calamity Boss blocks your path! Answer correctly to strike!
-Loading question...
-
-
-const chapters = [
-{
-name: "CHAPTER I",
-bgmMode: "boss1",
-slides: [
-{
-badge: "SLIDE 1 OF 4 // THE THREAT",
-title: "WHAT IS THE SMOG HYDRA?",
-bullets: [
-"Burning coal, petrol, and diesel releases CO2, sulfur dioxide, and toxic smoke into our atmosphere.",
-"Fossil fuels trap heat, causing global warming, acid rain, and severe breathing illnesses in cities.",
-"To defeat the Smog Hydra, humanity must switch from dirty fuels to Green Skills."
-],
-script: "Welcome hunters! Today our first enemy is the Level 99 Smog Hydra—created by fossil fuels and factory smoke. Let's learn the 3 Green Skills needed to defeat it!"
-},
-{
-badge: "SLIDE 2 OF 4 // WEAPON 1",
-title: "GREEN ECONOMY & CLEAN ENERGY",
-bullets: [
-"A Green Economy improves human well-being while cutting carbon emissions and pollution.",
-"Solar Photovoltaic (PV) panels convert sunlight directly into electricity with zero smoke.",
-"Wind turbines use natural air currents to power entire towns cleanly."
-],
-script: "Our first weapon is Clean Energy. Unlike coal power plants, solar panels and wind turbines generate electricity with zero greenhouse gas emissions."
-},
-{
-badge: "SLIDE 3 OF 4 // WEAPON 2",
-title: "ENERGY CONSERVATION AT HOME & SCHOOL",
-bullets: [
-"Switching to LED bulbs uses up to 75% less electricity than old incandescent bulbs.",
-"Unplugging idle chargers and using natural daylight cuts power plant demand.",
-"Energy-efficient appliances carry 5-Star BEE ratings to save power and money."
-],
-script: "Second, every student can deal damage by saving energy—using LED lights, turning off fans when leaving class, and choosing 5-star energy-efficient appliances."
-},
-{
-badge: "SLIDE 4 OF 4 // WEAPON 3",
-title: "GREEN JOBS IN THE ENERGY SECTOR",
-bullets: [
-"Solar Technicians install and maintain rooftop solar grids.",
-"Electric Vehicle (EV) Engineers design zero-emission transport.",
-"Energy Auditors inspect buildings to stop electricity waste."
-],
-script: "Finally, Green Skills create real future careers like Solar Technicians and EV Engineers. Now you have all the knowledge—let's attack Boss 1!"
-}
-],
-boss: "[BOSS 1/3] LEVEL 99 SMOG HYDRA",
-img: "boss1.png",
-questions: [
-{
-q: "Which energy source produces zero direct greenhouse gas emissions during electricity generation?",
-opts: ["Coal thermal power", "Solar photovoltaic panels", "Diesel generators", "Natural gas turbines"],
-ans: 1
-},
-{
-q: "How much less electricity do LED bulbs use compared to old incandescent bulbs?",
-opts: ["10% less", "25% less", "Up to 75% less", "They use more power"],
-ans: 2
-},
-{
-q: "What is the main goal of a Green Economy?",
-opts: ["Burning more coal", "Improving well-being while reducing carbon emissions", "Cutting down forests", "Increasing plastic factories"],
-ans: 1
-}
-]
-},
-{
-name: "CHAPTER II",
-bgmMode: "boss2",
-slides: [
-{
-badge: "SLIDE 1 OF 3 // THE THREAT",
-title: "THE TOXIC E-WASTE GOLEM",
-bullets: [
-"Discarded phones, batteries, and circuit boards contain toxic lead, mercury, and cadmium.",
-"When dumped in landfills or burned, toxins leak into soil and poison groundwater.",
-"Single-use plastics take hundreds of years to decompose."
-],
-script: "Boss 1 is down! Now meet Boss 2—the Toxic E-Waste Golem, built from dumped electronics and plastic waste."
-},
-{
-badge: "SLIDE 2 OF 3 // WEAPON 1",
-title: "THE 3Rs & CIRCULAR ECONOMY",
-bullets: [
-"REDUCE: Buy only what you need and avoid single-use plastic.",
-"REUSE: Repair devices, refill bottles, and donate old clothes or books.",
-"RECYCLE: Turn old paper, metal, and glass into brand-new products."
-],
-script: "To break the Golem's armor, use the 3Rs: Reduce waste first, Reuse items as long as possible, and Recycle raw materials."
-},
-{
-badge: "SLIDE 3 OF 3 // WEAPON 2",
-title: "E-WASTE & WASTE SEGREGATION",
-bullets: [
-"Green Bin (Wet Waste): Food scraps and leaves turned into nutrient-rich compost.",
-"Blue Bin (Dry Waste): Clean paper, cardboard, metals, and recyclable plastics.",
-"E-Waste Centers: Old electronics must go to certified recyclers to safely recover gold and copper."
-],
-script: "Never throw old batteries or phones in regular bins—send them to certified e-waste recyclers! Ready to fight Boss 2?"
-}
-],
-boss: "[BOSS 2/3] LEVEL 99 TOXIC E-WASTE GOLEM",
-img: "boss2.png",
-questions: [
-{
-q: "What do the 3Rs of sustainable waste management stand for?",
-opts: ["Remove, Replace, Rebuild", "Reduce, Reuse, Recycle", "Refuse, React, Repeat", "Recover, Roast, Release"],
-ans: 1
-},
-{
-q: "How should discarded circuit boards, batteries, and old phones (e-waste) be handled?",
-opts: ["Burned in open air", "Dumped in regular landfills", "Sent to certified e-waste recycling centers", "Thrown into rivers"],
-ans: 2
-}
-]
-},
-{
-name: "CHAPTER III",
-bgmMode: "boss3",
-slides: [
-{
-badge: "SLIDE 1 OF 3 // THE THREAT",
-title: "THE FINAL BOSS: DROUGHT LEVIATHAN",
-bullets: [
-"Deforestation destroys wildlife habitats and stops trees from absorbing CO2.",
-"Over-pumping borewells and wasting water dries up underground aquifers.",
-"Without trees and water, fertile land turns into barren desert."
-],
-script: "We have reached the Final Boss—the Drought Leviathan! Here is how we restore Earth's water and forests."
-},
-{
-badge: "SLIDE 2 OF 3 // WEAPON 1",
-title: "RAINWATER HARVESTING & DRIP IRRIGATION",
-bullets: [
-"Rooftop Rainwater Harvesting channels monsoon rain directly into underground recharge pits.",
-"Drip Irrigation delivers water drop-by-drop to plant roots, saving up to 60% of farm water.",
-"Fixing leaking taps saves thousands of liters of clean drinking water every year."
-],
-script: "Rainwater harvesting recharges our groundwater during monsoons, while drip irrigation saves 60% of water in farming."
-},
-{
-badge: "SLIDE 3 OF 3 // WEAPON 2",
-title: "AFFORESTATION & URBAN GREEN BELTS",
-bullets: [
-"Afforestation means planting native trees on barren land to restore ecosystems.",
-"Tree roots hold topsoil together, preventing floods and landslides.",
-"Urban green belts cool down hot cities and produce fresh oxygen."
-],
-script: "Planting native trees locks in soil, absorbs carbon dioxide, and cools our cities. Let's defeat the Final Boss together!"
-}
-],
-boss: "[BOSS 3/3] LEVEL 99 DROUGHT LEVIATHAN",
-img: "boss3.png",
-questions: [
-{
-q: "Which method helps recharge groundwater levels during monsoon seasons?",
-opts: ["Rainwater harvesting", "Paving over all soil", "Over-pumping borewells", "Deforestation"],
-ans: 0
-},
-{
-q: "Why are afforestation and urban green belts critical Green Skills initiatives?",
-opts: ["They increase soil erosion", "They absorb CO2 and cool urban heat islands", "They reduce biodiversity", "They block solar energy"],
-ans: 1
-}
-]
-}
-];
-let currentChapter = 0;
-let currentSlide = 0;
-let qIndex = 0;
-let bossHp = 100;
-let heroHp = 100;
-let playerLvl = 1;
-let audioCtx = null;
-let bgmTimer = null;
-let bgmEnabled = true;
-let stepIndex = 0;
-const bgmTracks = {
-hub:   { tempo: 260, wave: "sine",     notes: [261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6] },
-boss1: { tempo: 155, wave: "sawtooth", notes: [146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8] },
-boss2: { tempo: 175, wave: "square",   notes: [110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0]  },
-boss3: { tempo: 135, wave: "sawtooth", notes: [164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0] }
-};
-function initAudio() {
-try {
-if (!audioCtx) {
-const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-if (AudioContextClass) audioCtx = new AudioContextClass();
-}
-if (audioCtx && audioCtx.state === "suspended") {
-audioCtx.resume();
-}
-} catch (e) {}
-}
-function playBgm(trackName) {
-stopBgm();
-if (!bgmEnabled) return;
-initAudio();
-if (!audioCtx) return;
-const track = bgmTracks[trackName] || bgmTracks.hub;
-stepIndex = 0;
-bgmTimer = setInterval(() => {
-if (!bgmEnabled || !audioCtx) return;
-try {
-const freq = track.notes[stepIndex % track.notes.length];
-stepIndex++;
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = track.wave;
-osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
-gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (track.tempo / 1000) * 0.9);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start();
-osc.stop(audioCtx.currentTime + (track.tempo / 1000) * 0.9);
-} catch (e) {}
-}, track.tempo);
-}
-function stopBgm() {
-if (bgmTimer) {
-clearInterval(bgmTimer);
-bgmTimer = null;
-}
-}
-function toggleAudio() {
-bgmEnabled = !bgmEnabled;
-document.getElementById("bgmToggle").textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
-if (bgmEnabled) {
-const inBattle = document.body.classList.contains("in-battle");
-playBgm(inBattle ? chapters[currentChapter].bgmMode : "hub");
-} else {
-stopBgm();
-}
-}
-function playSfx(type) {
-if (!bgmEnabled) return;
-initAudio();
-if (!audioCtx) return;
-try {
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-const now = audioCtx.currentTime;
-if (type === "hit") {
-osc.type = "sawtooth";
-osc.frequency.setValueAtTime(520, now);
-osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-gain.gain.setValueAtTime(0.16, now);
-gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-} else if (type === "hurt") {
-osc.type = "square";
-osc.frequency.setValueAtTime(140, now);
-osc.frequency.linearRampToValueAtTime(75, now + 0.3);
-gain.gain.setValueAtTime(0.16, now);
-gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-} else if (type === "win") {
-osc.type = "triangle";
-osc.frequency.setValueAtTime(440, now);
-osc.frequency.setValueAtTime(554.4, now + 0.12);
-osc.frequency.setValueAtTime(659.3, now + 0.24);
-osc.frequency.setValueAtTime(880, now + 0.36);
-gain.gain.setValueAtTime(0.16, now);
-gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-}
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(now);
-osc.stop(now + 0.65);
-} catch (e) {}
-}
-function hideAllScreens() {
-document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-}
-function openBriefing(chapIdx) {
-currentChapter = chapIdx;
-currentSlide = 0;
-playBgm("hub");
-document.body.classList.remove("in-battle");
-hideAllScreens();
-document.getElementById("theoryScreen").classList.add("active");
-renderSlide();
-}
-function renderSlide() {
-const chap = chapters[currentChapter];
-const slide = chap.slides[currentSlide];
-const total = chap.slides.length;
-document.getElementById("theoryTag").textContent = [ ${chap.name} // SLIDE ${currentSlide + 1} OF ${total} ];
-document.getElementById("slideSubtitle").textContent = slide.badge;
-document.getElementById("slideTitle").textContent = slide.title;
-document.getElementById("speakerScript").textContent = "${slide.script}";
-const ul = document.getElementById("slideBullets");
-ul.innerHTML = "";
-slide.bullets.forEach((text) => {
-const li = document.createElement("li");
-li.textContent = text;
-ul.appendChild(li);
-});
-const dots = document.getElementById("slideDots");
-dots.innerHTML = "";
-for (let i = 0; i < total; i++) {
-const d = document.createElement("span");
-d.className = "dot" + (i === currentSlide ? " active" : "");
-dots.appendChild(d);
-}
-document.getElementById("prevSlideBtn").style.visibility = currentSlide === 0 ? "hidden" : "visible";
-const nextBtn = document.getElementById("nextSlideBtn");
-if (currentSlide === total - 1) {
-nextBtn.textContent = [ INITIATE BOSS ${currentChapter + 1} FIGHT >> ];
-nextBtn.classList.add("fight-btn");
-} else {
-nextBtn.textContent = "NEXT SLIDE >";
-nextBtn.classList.remove("fight-btn");
-}
-}
-function changeSlide(dir) {
-const total = chapters[currentChapter].slides.length;
-if (currentSlide + dir >= total) {
-startBattle();
-return;
-}
-currentSlide = Math.max(0, currentSlide + dir);
-renderSlide();
-}
-function startBattle() {
-qIndex = 0;
-bossHp = 100;
-const data = chapters[currentChapter];
-playBgm(data.bgmMode);
-document.body.classList.add("in-battle");
-hideAllScreens();
-document.getElementById("battleScreen").classList.add("active");
-document.getElementById("bossName").textContent = data.boss;
-document.getElementById("bossImg").src = data.img;
-updateBars();
-document.getElementById("combatLog").style.color = "#00ff88";
-document.getElementById("combatLog").textContent = [SYSTEM] ${data.boss} appeared! Use your slide knowledge to attack!;
-loadQuestion();
-}
-function loadQuestion() {
-const qObj = chapters[currentChapter].questions[qIndex];
-document.getElementById("questionText").textContent = Q${qIndex + 1}: ${qObj.q};
-const grid = document.getElementById("optionsGrid");
-grid.innerHTML = "";
-qObj.opts.forEach((optText, idx) => {
-const btn = document.createElement("button");
-btn.type = "button";
-btn.className = "opt-btn";
-btn.textContent = [${String.fromCharCode(65 + idx)}] ${optText};
-btn.addEventListener("click", () => handleAttack(idx));
-grid.appendChild(btn);
-});
-}
-function handleAttack(selectedIdx) {
-const chap = chapters[currentChapter];
-const qObj = chap.questions[qIndex];
-const bossSprite = document.getElementById("bossImg");
-const log = document.getElementById("combatLog");
-const dmgPerHit = Math.ceil(100 / chap.questions.length);
-if (selectedIdx === qObj.ans) {
-playSfx("hit");
-bossHp = Math.max(0, bossHp - dmgPerHit);
-bossSprite.classList.remove("hit");
-void bossSprite.offsetWidth;
-bossSprite.classList.add("hit");
-log.style.color = "#00ff88";
-log.textContent = CRITICAL HIT! Green Skill struck for ${dmgPerHit}% Boss HP damage!;
-updateBars();
-if (bossHp === 0) {
-winChapter();
-} else {
-qIndex++;
-setTimeout(loadQuestion, 750);
-}
-} else {
-playSfx("hurt");
-heroHp = Math.max(20, heroHp - 25);
-log.style.color = "#ff3b5c";
-log.textContent = "BOSS COUNTER-ATTACK! Wrong skill choice—ask the class to try again!";
-updateBars();
-}
-}
-function winChapter() {
-playSfx("win");
-playBgm("hub");
-playerLvl++;
-document.getElementById("playerLvl").textContent = playerLvl;
-document.getElementById("heroXpBar").style.width = ${Math.min(100, playerLvl * 33)}%;
-const slot = document.getElementById(slot${currentChapter});
-slot.classList.remove("locked");
-slot.querySelector("span").textContent = "CLEARED";
-const hasNextChapter = currentChapter + 1 < chapters.length;
-const grid = document.getElementById("optionsGrid");
-document.getElementById("combatLog").style.color = "#00f0ff";
-if (hasNextChapter) {
-document.getElementById("combatLog").textContent = BOSS DEFEATED! Badge ${currentChapter + 1} unlocked! Proceed to Chapter ${currentChapter + 2} Slides!;
-const nextChapBtn = document.createElement("button");
-nextChapBtn.type = "button";
-nextChapBtn.className = "sys-btn";
-nextChapBtn.textContent = [ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES >> ];
-nextChapBtn.addEventListener("click", () => openBriefing(currentChapter + 1));
-grid.innerHTML = "";
-grid.appendChild(nextChapBtn);
-} else {
-document.getElementById("combatLog").textContent = "ALL 3 CALAMITY BOSSES DEFEATED! Biosphere Saved — View your 3 Victory Badges!";
-const hubBtn = document.createElement("button");
-hubBtn.type = "button";
-hubBtn.className = "sys-btn";
-hubBtn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
-hubBtn.addEventListener("click", returnHub);
-grid.innerHTML = "";
-grid.appendChild(hubBtn);
-}
-}
-function returnHub() {
-playBgm("hub");
-document.body.classList.remove("in-battle");
-hideAllScreens();
-document.getElementById("hubScreen").classList.add("active");
-}
-function updateBars() {
-document.getElementById("bossHpBar").style.width = ${bossHp}%;
-document.getElementById("bossHpText").textContent = ${bossHp}%;
-document.getElementById("heroHpBar").style.width = ${heroHp}%;
-}
-document.addEventListener("DOMContentLoaded", () => {
-document.getElementById("bgmToggle").addEventListener("click", toggleAudio);
-document.getElementById("megaStartBtn").addEventListener("click", () => openBriefing(0));
-document.getElementById("theoryHubBtn").addEventListener("click", returnHub);
-document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
-document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
-document.getElementById("reviewSlidesBtn").addEventListener("click", () => openBriefing(currentChapter));
-document.querySelectorAll(".jump-btn").forEach((btn) => {
-btn.addEventListener("click", () => {
-const chap = parseInt(btn.getAttribute("data-chap"), 10);
-openBriefing(chap);
-});
-});
-});
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="scanlines"></div>
+
+  <header class="sys-header">
+    <div class="sys-left">
+      <div class="sys-tag">[ SYSTEM: GREEN SKILLS AWAKENING ]</div>
+      <button type="button" class="sys-btn small" id="bgmToggle">🔊 BGM: ON</button>
+    </div>
+
+    <div class="player-hud">
+      <img src="hero.png" alt="Eco-Guardian Hero" class="hero-avatar" />
+      <div class="hud-stats">
+        <div class="hud-title">PLAYER: <span class="neon-cyan">ECO-GUARDIAN</span> <span class="lvl-pill">LVL <span id="playerLvl">1</span></span></div>
+        <div class="bar-wrap">
+          <span>HP</span>
+          <div class="bar-track"><div class="bar-fill hp-fill" id="heroHpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <span>XP</span>
+          <div class="bar-track"><div class="bar-fill xp-fill" id="heroXpBar" style="width: 10%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="sys-window" id="sysWindow">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <!-- Screen 1: Quest Hub -->
+    <section id="hubScreen" class="screen active">
+      <h1 class="sys-heading">! DAILY QUEST: SAVE THE BIOSPHERE !</h1>
+      <p class="sys-sub">Complete each <strong>Green Skills Briefing</strong> to unlock combat spells and defeat the 3 Calamity Bosses.</p>
+
+      <div class="start-hero-box">
+        <button type="button" class="sys-btn mega-start" id="megaStartBtn">▶ START SEMINAR (CHAPTER I SLIDES)</button>
+      </div>
+
+      <div class="quest-grid">
+        <div class="quest-card">
+          <div class="q-chap">CHAPTER I (4 SLIDES)</div>
+          <h3>RENEWABLE ENERGY</h3>
+          <p>Boss: <strong>Smog Hydra</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="0">[ START CH. I SLIDES ]</button>
+        </div>
+        <div class="quest-card">
+          <div class="q-chap">CHAPTER II (3 SLIDES)</div>
+          <h3>WASTE & CIRCULAR ECONOMY</h3>
+          <p>Boss: <strong>Toxic E-Waste Golem</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="1">[ START CH. II SLIDES ]</button>
+        </div>
+        <div class="quest-card">
+          <div class="q-chap">CHAPTER III (3 SLIDES)</div>
+          <h3>WATER & FOREST CONSERVATION</h3>
+          <p>Boss: <strong>Drought Leviathan</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="2">[ START CH. III SLIDES ]</button>
+        </div>
+      </div>
+
+      <div class="badge-rack">
+        <div class="rack-title">[ UNLOCKED VICTORY BADGES ]</div>
+        <div class="badges">
+          <div class="badge-slot locked" id="slot0"><img src="badge1.png" alt="Smog Hydra Badge" /><span>LOCKED</span></div>
+          <div class="badge-slot locked" id="slot1"><img src="badge2.png" alt="Toxic Golem Badge" /><span>LOCKED</span></div>
+          <div class="badge-slot locked" id="slot2"><img src="badge3.png" alt="Leviathan Badge" /><span>LOCKED</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Multi-Slide Theory Briefing -->
+    <section id="theoryScreen" class="screen">
+      <div class="battle-top">
+        <button type="button" class="sys-btn small" id="theoryHubBtn">&lt; HUB</button>
+        <div class="sys-tag" id="theoryTag">[ CHAPTER I // SLIDE 1 OF 4 ]</div>
+      </div>
+
+      <div class="slide-stage">
+        <div class="slide-badge" id="slideSubtitle">CONCEPT INTEL</div>
+        <h2 class="theory-title" id="slideTitle">Loading Slide...</h2>
+        <ul class="slide-bullets" id="slideBullets"></ul>
+
+        <div class="script-box">
+          <div class="script-label">🎙️ PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):</div>
+          <p id="speakerScript">Loading speaking script...</p>
+        </div>
+      </div>
+
+      <div class="theory-footer">
+        <button type="button" class="sys-btn" id="prevSlideBtn">&lt; PREV SLIDE</button>
+        <div class="slide-dots" id="slideDots"></div>
+        <button type="button" class="sys-btn" id="nextSlideBtn">NEXT SLIDE &gt;</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Boss Arena -->
+    <section id="battleScreen" class="screen">
+      <div class="battle-top">
+        <button type="button" class="sys-btn small" id="reviewSlidesBtn">&lt; REVIEW SLIDES</button>
+        <div class="boss-title" id="bossName">[BOSS] SMOG HYDRA</div>
+      </div>
+
+      <div class="arena-stage">
+        <img src="boss1.png" alt="Boss Sprite" id="bossImg" class="boss-sprite" />
+        <div class="boss-hp-box">
+          <div class="boss-hp-label">BOSS HP: <span id="bossHpText">100%</span></div>
+          <div class="bar-track boss-track"><div class="bar-fill boss-fill" id="bossHpBar" style="width: 100%;"></div></div>
+        </div>
+      </div>
+
+      <div class="combat-panel">
+        <div class="combat-log" id="combatLog">A Calamity Boss blocks your path! Answer correctly to strike!</div>
+        <div class="question-box" id="questionText">Loading question...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
