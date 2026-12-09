@@ -1,6 +1,23 @@
 const chapters = [
   {
-    boss: "[BOSS] LEVEL 99 SMOG HYDRA",
+    tag: "[ MISSION BRIEFING // CHAPTER I OF III ]",
+    title: "RENEWABLE ENERGY & GREEN ECONOMY",
+    intro: "Fossil fuels release harmful greenhouse gases. Green Skills replace dirty energy with clean, sustainable power.",
+    points: [
+      {
+        heading: "01. Green Economy",
+        body: "An economy that improves human well-being and social equity while significantly reducing environmental risks and carbon emissions."
+      },
+      {
+        heading: "02. Solar & Wind Power",
+        body: "Clean, renewable sources that generate electricity without burning coal or diesel, directly preventing air pollution and smog."
+      },
+      {
+        heading: "03. Green Jobs",
+        body: "Careers in solar panel installation, wind turbine maintenance, and energy auditing that help protect the biosphere."
+      }
+    ],
+    boss: "[BOSS 1/3] LEVEL 99 SMOG HYDRA",
     img: "boss1.png",
     questions: [
       {
@@ -16,7 +33,24 @@ const chapters = [
     ]
   },
   {
-    boss: "[BOSS] LEVEL 99 TOXIC E-WASTE GOLEM",
+    tag: "[ MISSION BRIEFING // CHAPTER II OF III ]",
+    title: "WASTE MANAGEMENT & CIRCULAR ECONOMY",
+    intro: "Modern cities generate tons of plastic and electronic waste. Responsible resource habits stop toxic soil and water contamination.",
+    points: [
+      {
+        heading: "01. The 3Rs Principle",
+        body: "Reduce consumption first, Reuse items multiple times, and Recycle materials so raw resources stay in circulation."
+      },
+      {
+        heading: "02. E-Waste Hazards",
+        body: "Old phones, batteries, and circuit boards contain toxic lead and mercury—they must go to certified e-waste recyclers, never landfills."
+      },
+      {
+        heading: "03. Waste Segregation",
+        body: "Separating wet biodegradable waste (for composting) from dry recyclable waste keeps neighborhoods clean and reduces methane."
+      }
+    ],
+    boss: "[BOSS 2/3] LEVEL 99 TOXIC E-WASTE GOLEM",
     img: "boss2.png",
     questions: [
       {
@@ -32,7 +66,24 @@ const chapters = [
     ]
   },
   {
-    boss: "[BOSS] LEVEL 99 DROUGHT LEVIATHAN",
+    tag: "[ MISSION BRIEFING // CHAPTER III OF III ]",
+    title: "WATER & FOREST CONSERVATION",
+    intro: "Water scarcity and deforestation threaten all life. Ecosystem restoration cools our cities and secures future water supplies.",
+    points: [
+      {
+        heading: "01. Rainwater Harvesting",
+        body: "Collecting and storing rooftop rainwater during monsoons recharges underground water tables and prevents drought."
+      },
+      {
+        heading: "02. Afforestation",
+        body: "Planting native trees and building urban green belts absorb CO2, prevent soil erosion, and lower local temperatures."
+      },
+      {
+        heading: "03. Sustainable Agriculture",
+        body: "Using drip irrigation and organic compost saves up to 60% of farm water while keeping soil healthy without chemical runoff."
+      }
+    ],
+    boss: "[BOSS 3/3] LEVEL 99 DROUGHT LEVIATHAN",
     img: "boss3.png",
     questions: [
       {
@@ -54,21 +105,46 @@ let qIndex = 0;
 let bossHp = 100;
 let heroHp = 100;
 let playerLvl = 1;
-const cleared = [false, false, false];
 
-function startBattle(chapIdx) {
+function hideAllScreens() {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+}
+
+function openBriefing(chapIdx) {
   currentChapter = chapIdx;
+  const data = chapters[chapIdx];
+
+  document.body.classList.remove("in-battle");
+  hideAllScreens();
+  document.getElementById("theoryScreen").classList.add("active");
+
+  document.getElementById("theoryTag").textContent = data.tag;
+  document.getElementById("theoryTitle").textContent = data.title;
+  document.getElementById("theoryIntro").textContent = data.intro;
+
+  const cardsContainer = document.getElementById("theoryCards");
+  cardsContainer.innerHTML = "";
+  data.points.forEach(pt => {
+    const card = document.createElement("div");
+    card.className = "t-card";
+    card.innerHTML = `<h4>${pt.heading}</h4><p>${pt.body}</p>`;
+    cardsContainer.appendChild(card);
+  });
+}
+
+function startBattle() {
   qIndex = 0;
   bossHp = 100;
 
   document.body.classList.add("in-battle");
-  document.getElementById("hubScreen").classList.remove("active");
+  hideAllScreens();
   document.getElementById("battleScreen").classList.add("active");
 
-  const data = chapters[chapIdx];
+  const data = chapters[currentChapter];
   document.getElementById("bossName").textContent = data.boss;
   document.getElementById("bossImg").src = data.img;
   updateBars();
+  document.getElementById("combatLog").style.color = "#00ff88";
   document.getElementById("combatLog").textContent = `[SYSTEM] ${data.boss} appeared! Answer correctly to deal 50% CRITICAL DAMAGE!`;
   loadQuestion();
 }
@@ -118,7 +194,6 @@ function handleAttack(selectedIdx) {
 }
 
 function winChapter() {
-  cleared[currentChapter] = true;
   playerLvl++;
   document.getElementById("playerLvl").textContent = playerLvl;
   document.getElementById("heroXpBar").style.width = `${Math.min(100, playerLvl * 33)}%`;
@@ -127,14 +202,22 @@ function winChapter() {
   slot.classList.remove("locked");
   slot.querySelector("span").textContent = "CLEARED";
 
+  const hasNextChapter = currentChapter + 1 < chapters.length;
+  const grid = document.getElementById("optionsGrid");
   document.getElementById("combatLog").style.color = "#00f0ff";
-  document.getElementById("combatLog").textContent = "DUNGEON CLEARED! Victory Badge unlocked in your inventory!";
-  document.getElementById("optionsGrid").innerHTML = `<button type="button" class="sys-btn" onclick="returnHub()">[ CLAIM BADGE & RETURN TO HUB ]</button>`;
+
+  if (hasNextChapter) {
+    document.getElementById("combatLog").textContent = `BOSS DEFEATED! Badge ${currentChapter + 1} unlocked! Ready for Chapter ${currentChapter + 2} Theory?`;
+    grid.innerHTML = `<button type="button" class="sys-btn" onclick="openBriefing(${currentChapter + 1})">[ PROCEED TO CHAPTER ${currentChapter + 2} THEORY &gt;&gt; ]</button>`;
+  } else {
+    document.getElementById("combatLog").textContent = "ALL 3 CALAMITY BOSSES DEFEATED! Biosphere Saved — View your 3 Victory Badges!";
+    grid.innerHTML = `<button type="button" class="sys-btn" onclick="returnHub()">[ VIEW ALL UNLOCKED BADGES ]</button>`;
+  }
 }
 
 function returnHub() {
   document.body.classList.remove("in-battle");
-  document.getElementById("battleScreen").classList.remove("active");
+  hideAllScreens();
   document.getElementById("hubScreen").classList.add("active");
 }
 
