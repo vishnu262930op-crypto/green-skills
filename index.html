@@ -13,7 +13,11 @@
 
   <!-- Top System Status Bar -->
   <header class="sys-header">
-    <div class="sys-tag">[ SYSTEM NOTIFICATION: GREEN SKILLS AWAKENING ]</div>
+    <div class="sys-left">
+      <div class="sys-tag">[ SYSTEM NOTIFICATION: GREEN SKILLS AWAKENING ]</div>
+      <button type="button" class="sys-btn small" id="bgmToggle" onclick="toggleAudio()">🔊 BGM: ON</button>
+    </div>
+
     <div class="player-hud">
       <img src="hero.png" alt="Eco-Guardian Hero" class="hero-avatar" />
       <div class="hud-stats">
@@ -38,26 +42,30 @@
     <!-- Screen 1: Quest Hub -->
     <section id="hubScreen" class="screen active">
       <h1 class="sys-heading">! DAILY QUEST: SAVE THE BIOSPHERE !</h1>
-      <p class="sys-sub">Defeat the 3 Calamity Bosses by mastering **Green Skills** to unlock your Chapter Victory Badges.</p>
+      <p class="sys-sub">Master each **Green Skills Briefing** to unlock combat spells and defeat the 3 Calamity Bosses.</p>
+
+      <div class="start-hero-box">
+        <button type="button" class="sys-btn mega-start" onclick="openBriefing(0)">▶ START SEMINAR (CHAPTER I BRIEFING)</button>
+      </div>
 
       <div class="quest-grid">
         <div class="quest-card" data-chapter="0">
-          <div class="q-chap">CHAPTER I</div>
+          <div class="q-chap">CHAPTER I (4 SLIDES)</div>
           <h3>RENEWABLE ENERGY</h3>
-          <p>Target: <strong>Smog Hydra</strong></p>
-          <button type="button" class="sys-btn" onclick="startBattle(0)">[ ENTER DUNGEON ]</button>
+          <p>Boss: <strong>Smog Hydra</strong></p>
+          <button type="button" class="sys-btn small" onclick="openBriefing(0)">[ JUMP TO CH. I ]</button>
         </div>
         <div class="quest-card" data-chapter="1">
-          <div class="q-chap">CHAPTER II</div>
+          <div class="q-chap">CHAPTER II (3 SLIDES)</div>
           <h3>WASTE & CIRCULAR ECONOMY</h3>
-          <p>Target: <strong>Toxic E-Waste Golem</strong></p>
-          <button type="button" class="sys-btn" onclick="startBattle(1)">[ ENTER DUNGEON ]</button>
+          <p>Boss: <strong>Toxic E-Waste Golem</strong></p>
+          <button type="button" class="sys-btn small" onclick="openBriefing(1)">[ JUMP TO CH. II ]</button>
         </div>
         <div class="quest-card" data-chapter="2">
-          <div class="q-chap">CHAPTER III</div>
+          <div class="q-chap">CHAPTER III (3 SLIDES)</div>
           <h3>WATER & FOREST CONSERVATION</h3>
-          <p>Target: <strong>Drought Leviathan</strong></p>
-          <button type="button" class="sys-btn" onclick="startBattle(2)">[ ENTER DUNGEON ]</button>
+          <p>Boss: <strong>Drought Leviathan</strong></p>
+          <button type="button" class="sys-btn small" onclick="openBriefing(2)">[ JUMP TO CH. III ]</button>
         </div>
       </div>
 
@@ -72,10 +80,35 @@
       </div>
     </section>
 
-    <!-- Screen 2: Boss Arena -->
+    <!-- Screen 2: Multi-Slide Theory Deck -->
+    <section id="theoryScreen" class="screen">
+      <div class="battle-top">
+        <button type="button" class="sys-btn small" onclick="returnHub()">&lt; HUB</button>
+        <div class="sys-tag" id="theoryTag">[ CHAPTER I // SLIDE 1 OF 4 ]</div>
+      </div>
+
+      <div class="slide-stage">
+        <div class="slide-badge" id="slideSubtitle">CONCEPT INTEL</div>
+        <h2 class="theory-title" id="slideTitle">Loading Slide...</h2>
+        <ul class="slide-bullets" id="slideBullets"></ul>
+
+        <div class="script-box">
+          <div class="script-label">🎙️ PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):</div>
+          <p id="speakerScript">Loading speaking script...</p>
+        </div>
+      </div>
+
+      <div class="theory-footer">
+        <button type="button" class="sys-btn" id="prevSlideBtn" onclick="changeSlide(-1)">&lt; PREV SLIDE</button>
+        <div class="slide-dots" id="slideDots"></div>
+        <button type="button" class="sys-btn" id="nextSlideBtn" onclick="changeSlide(1)">NEXT SLIDE &gt;</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Boss Arena -->
     <section id="battleScreen" class="screen">
       <div class="battle-top">
-        <button type="button" class="sys-btn small" onclick="returnHub()">&lt; RETREAT</button>
+        <button type="button" class="sys-btn small" onclick="openBriefing(currentChapter)">&lt; REVIEW SLIDES</button>
         <div class="boss-title" id="bossName">[BOSS] SMOG HYDRA</div>
       </div>
 
