@@ -1,169 +1,153 @@
-var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[SYSTEM] GREEN SKILLS AWAKENING</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="main-body">
 
-function playSlashSFX() {
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  var osc = audioCtx.createOscillator();
-  var gain = audioCtx.createGain();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.25);
-  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.25);
-}
+<canvas id="fire-canvas"></canvas>
+<div id="toast"></div>
 
-function playLevelUpSFX() {
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  var notes =;
-  notes.forEach(function(freq, i) {
-    var osc = audioCtx.createOscillator();
-    var gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
-    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.08 + 0.3);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(audioCtx.currentTime + i * 0.08);
-    osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
-  });
-}
+<div class="container">
 
-var canvas = document.getElementById('fire-canvas');
-var ctx = canvas.getContext('2d');
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-resize();
-window.addEventListener('resize', resize);
+  <!-- STICKY ANIME HUD BAR -->
+  <div class="hud-bar">
+    <div class="hud-title">[SYSTEM] PLAYER: ECO-MONARCH</div>
+    <div class="hud-stats">
+      <span id="hud-rank" style="color:var(--blue);">RANK: E-HUNTER</span>
+      <span id="hud-mana" style="color:var(--green);">MANA: 10%</span>
+      <span id="hud-combo" style="color:var(--gold);">0x COMBO</span>
+      <button class="bgm-btn" id="bgm-btn" onclick="toggleBGM()">BGM: OFF (CLICK TO PLAY)</button>
+    </div>
+  </div>
 
-var flames = [];
-for (var i = 0; i < 80; i++) {
-  flames.push({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: Math.random() * 4.5 + 1.5,
-    vy: Math.random() * 2.4 + 0.9,
-    vx: (Math.random() - 0.5) * 0.8,
-    color: Math.random() > 0.35 ? 'rgba(0, 255, 157, 0.7)' : 'rgba(0, 229, 255, 0.65)'
-  });
-}
+  <!-- HERO AWAKENING -->
+  <div class="sys-window">
+    <div class="sys-alert-bar">
+      <span><span class="blink">&#9670;</span> [URGENT QUEST: SAVE PLANET EARTH]</span>
+      <span>CLASS IX SEMINAR</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <div style="color:var(--blue); font-family:'Orbitron'; font-size:0.88rem;">OPERATION NEO-TERRA</div>
+        <h1>GREEN SKILLS: SHADOW MONARCH OF EARTH</h1>
+        <p style="color:#cbd5e1; margin-bottom:14px;">
+          Humanity's reckless pollution has spawned <strong>3 Calamity Bosses</strong> across the Earth. Learn the <strong>CBSE Green Skills Codex</strong> in each chapter below and execute <strong>3-Hit Combo Attacks</strong> to purify the planet!
+        </p>
+        <div class="stat-row"><span>AWAKENING PROGRESS</span><span id="xp-text">LVL 01 (10%)</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="xp-bar" style="width:10%;"></div></div>
+        <p style="font-size:0.95rem; color:#ffd166; margin-top:10px;">Tip: Click <strong>BGM: OFF</strong> at the top right to start the dark anime synth soundtrack!</p>
+      </div>
+      <div>
+        <img src="hero.png" alt="Shadow Monarch of Earth" class="hero-art" />
+      </div>
+    </div>
+  </div>
 
-function animateFire() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (var i = 0; i < flames.length; i++) {
-    var f = flames[i];
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fillStyle = f.color;
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = f.color;
-    ctx.fill();
-    f.y -= f.vy;
-    f.x += Math.sin(f.y * 0.03) * 0.6 + f.vx;
-    if (f.y < -10) {
-      f.y = canvas.height + 10;
-      f.x = Math.random() * canvas.width;
-    }
-  }
-  requestAnimationFrame(animateFire);
-}
-animateFire();
+  <!-- CHAPTER 1 + BOSS 1 -->
+  <div class="sys-window">
+    <div class="sys-alert-bar">
+      <span><span class="blink">&#9733;</span> [CHAPTER 01: WHAT ARE GREEN SKILLS?]</span>
+      <span>CBSE UNIT 5</span>
+    </div>
+    <span class="chapter-badge">KNOWLEDGE UNLOCKED</span>
+    <div class="lore-box">
+      <h3>Definition &amp; Importance</h3>
+      <ul class="lore-list">
+        <li><strong>Green Skills:</strong> The knowledge, abilities, values, and attitudes needed to live in, develop, and support a sustainable and resource-efficient society.</li>
+        <li><strong>Why It Matters:</strong> Rapid industrialization causes climate change, ozone depletion, and resource scarcity. Green skills help us build a <strong>Green Economy</strong> with low carbon emissions.</li>
+      </ul>
+    </div>
 
-function showToast(msg) {
-  var t = document.getElementById('toast');
-  t.innerText = msg;
-  t.style.display = 'block';
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(function() {
-    t.style.display = 'none';
-  }, 2600);
-}
+    <div class="boss-arena" id="arena-1">
+      <div class="boss-header">
+        <span class="boss-name">[BOSS 01] SMOG HYDRA (AIR &amp; CARBON POLLUTION)</span>
+        <span id="hp-txt-1" style="font-family:'Orbitron'; color:var(--danger);">HP: 100%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="hp-bar-1" style="width:100%; background:var(--danger);"></div></div>
+      <div class="skill-grid">
+        <button class="atk-btn" onclick="hitBoss(1, 34, 'SOLAR OVERDRIVE', this)">1. SOLAR ENERGY (-34 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(1, 33, 'WIND CYCLONE', this)">2. WIND POWER (-33 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(1, 33, 'EV LIGHTNING', this)">3. GREEN TRANSPORT (-33 HP)</button>
+      </div>
+    </div>
+  </div>
 
-var xp = 20;
-var defeated = {};
+  <!-- CHAPTER 2 + BOSS 2 -->
+  <div class="sys-window">
+    <div class="sys-alert-bar">
+      <span><span class="blink">&#9733;</span> [CHAPTER 02: THE 3Rs &amp; WASTE COMBAT]</span>
+      <span>CIRCULAR ECONOMY</span>
+    </div>
+    <span class="chapter-badge">KNOWLEDGE UNLOCKED</span>
+    <div class="lore-box">
+      <h3>Mastering Zero-Waste Combat</h3>
+      <ul class="lore-list">
+        <li><strong>Reduce:</strong> Cut down unnecessary electricity, water, and single-use plastic consumption at school and home.</li>
+        <li><strong>Reuse:</strong> Use refillable steel water bottles, cloth bags, and repurpose old containers instead of throwing them away.</li>
+        <li><strong>Recycle &amp; E-Waste:</strong> Separate wet/dry waste and send discarded electronics to certified recyclers so toxic lead does not poison soil.</li>
+      </ul>
+    </div>
 
-function raidBoss(id, skill) {
-  if (defeated[id]) return;
-  defeated[id] = true;
+    <div class="boss-arena" id="arena-2">
+      <div class="boss-header">
+        <span class="boss-name">[BOSS 02] TOXIC E-WASTE GOLEM</span>
+        <span id="hp-txt-2" style="font-family:'Orbitron'; color:var(--danger);">HP: 100%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="hp-bar-2" style="width:100%; background:var(--danger);"></div></div>
+      <div class="skill-grid">
+        <button class="atk-btn" onclick="hitBoss(2, 34, 'REDUCE SLASH', this)">1. REDUCE WASTE (-34 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(2, 33, 'REUSE SHIELD', this)">2. REUSE ITEMS (-33 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(2, 33, 'RECYCLE NOVA', this)">3. E-WASTE RECYCLE (-33 HP)</button>
+      </div>
+    </div>
+  </div>
 
-  playSlashSFX();
-  var body = document.getElementById('main-body');
-  body.classList.remove('shake');
-  void body.offsetWidth;
-  body.classList.add('shake');
+  <!-- CHAPTER 3 + BOSS 3 -->
+  <div class="sys-window">
+    <div class="sys-alert-bar">
+      <span><span class="blink">&#9733;</span> [CHAPTER 03: GREEN CAREERS &amp; CONSERVATION]</span>
+      <span>FUTURE JOBS</span>
+    </div>
+    <span class="chapter-badge">KNOWLEDGE UNLOCKED</span>
+    <div class="lore-box">
+      <h3>Real-World Green Hunter Classes</h3>
+      <ul class="lore-list">
+        <li><strong>Renewable Energy Engineers:</strong> Designing solar grids, wind farms, and clean biofuel systems.</li>
+        <li><strong>Sustainable Farmers:</strong> Using organic farming, drip irrigation, and rainwater harvesting to save 90% water.</li>
+        <li><strong>Green Architects:</strong> Constructing eco-friendly buildings with natural lighting, insulation, and rooftop gardens.</li>
+      </ul>
+    </div>
 
-  document.getElementById('b' + id + '-bar').style.width = '0%';
-  var txt = document.getElementById('b' + id + '-txt');
-  txt.innerText = 'PURIFIED BY ' + skill + '!';
-  txt.style.color = '#00ff9d';
+    <div class="boss-arena" id="arena-3">
+      <div class="boss-header">
+        <span class="boss-name">[BOSS 03] DROUGHT LEVIATHAN</span>
+        <span id="hp-txt-3" style="font-family:'Orbitron'; color:var(--danger);">HP: 100%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="hp-bar-3" style="width:100%; background:var(--danger);"></div></div>
+      <div class="skill-grid">
+        <button class="atk-btn" onclick="hitBoss(3, 34, 'RAIN HARVEST', this)">1. RAINWATER HARVEST (-34 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(3, 33, 'FOREST DOMAIN', this)">2. AFFORESTATION (-33 HP)</button>
+        <button class="atk-btn" onclick="hitBoss(3, 33, 'ORGANIC SURGE', this)">3. ORGANIC FARMING (-33 HP)</button>
+      </div>
+    </div>
+  </div>
 
-  document.getElementById('card-' + id).classList.add('purified');
-  var btn = document.getElementById('btn-' + id);
-  btn.innerText = 'BOSS DEFEATED (+20 XP)';
-  btn.disabled = true;
+  <!-- FINAL HUNTER RANK EXAM -->
+  <div class="sys-window">
+    <div class="sys-alert-bar">
+      <span><span class="blink">&#9672;</span> [FINAL TRIAL: HUNTER ASSOCIATION RANK EXAM]</span>
+      <span>5 QUESTIONS</span>
+    </div>
+    <div id="quiz-body"></div>
+  </div>
 
-  xp = Math.min(100, xp + 20);
-  document.getElementById('xp-bar').style.width = xp + '%';
-  if (xp >= 100) {
-    document.getElementById('xp-text').innerText = 'MAX LEVEL [S-RANK MONARCH]';
-    setTimeout(playLevelUpSFX, 300);
-    showToast('AWAKENED: S-RANK SHADOW MONARCH OF EARTH!');
-  } else {
-    document.getElementById('xp-text').innerText = 'LVL 0' + Math.floor(xp / 20) + ' (' + xp + '%)';
-    showToast('CRITICAL HIT! +20 ECO-MANA');
-  }
-}
+</div>
 
-var exam = [
-  { q: "1. What is the primary goal of 'Green Skills' in Class 9?", opts: [["A) Using knowledge and tech to protect the environment and live sustainably", 20], ["B) Increasing factory smoke for faster production", 0], ["C) Using more single-use plastic products", 5]] },
-  { q: "2. Which of these is a 100% clean, renewable energy source?", opts: [["A) Solar and Wind Energy", 20], ["B) Coal and Petroleum", 0], ["C) Natural Gas", 5]] },
-  { q: "3. What do the 3Rs of Green Skills stand for?", opts: [["A) Reduce, Reuse, Recycle", 20], ["B) Run, Rest, Repeat", 0], ["C) Read, React, Record", 0]] },
-  { q: "4. How can students apply Green Skills in school daily?", opts: [["A) Switching off fans/lights when leaving and carrying steel bottles", 20], ["B) Leaving classroom lights on during lunch", 0], ["C) Throwing e-waste in regular bins", 0]] },
-  { q: "5. What is a 'Green Economy'?", opts: [["A) Economic growth that reduces carbon emissions and pollution", 20], ["B) Printing money on green paper", 0], ["C) Cutting forests to build malls", 0]] }
-];
-var idx = 0, total = 0;
-
-function renderQuestion() {
-  var box = document.getElementById('quiz-body');
-  if (idx < exam.length) {
-    var html = '<div style="display:flex; justify-content:space-between; color:#00e5ff; font-family:Orbitron, sans-serif; margin-bottom:10px;">';
-    html += '<span>TRIAL ' + (idx + 1) + ' OF 5</span>';
-    html += '<span style="color:#00ff9d;">SCORE: ' + total + ' PTS</span></div>';
-    html += '<h2 style="margin-bottom:15px;">' + exam[idx].q + '</h2>';
-    for (var i = 0; i < exam[idx].opts.length; i++) {
-      var o = exam[idx].opts[i];
-      html += '<button class="q-btn" onclick="answerQ(' + o[1] + ')">' + o[0] + '</button>';
-    }
-    box.innerHTML = html;
-  } else {
-    playLevelUpSFX();
-    var rank = 'C-RANK HUNTER';
-    if (total >= 90) rank = 'S-RANK SHADOW MONARCH OF EARTH';
-    else if (total >= 60) rank = 'A-RANK ECO-GUARDIAN';
-    box.innerHTML = '<div style="color:#00e5ff; font-family:Orbitron, sans-serif; margin-bottom:8px;">[EVALUATION COMPLETE]</div>' +
-      '<h2 style="color:#00ff9d; font-family:Orbitron, sans-serif; margin-bottom:10px;">' + rank + '</h2>' +
-      '<p style="font-size:1.3rem;">FINAL ECO-MANA SCORE: <strong>' + total + ' / 100</strong></p>' +
-      '<button class="sys-btn" onclick="restartExam()">[RE-EVALUATE NEXT HUNTER]</button>';
-  }
-}
-
-function answerQ(pts) {
-  playSlashSFX();
-  total += pts;
-  idx++;
-  showToast(pts === 20 ? 'CRITICAL HIT! +20 PTS' : (pts > 0 ? 'PARTIAL HIT! +5 PTS' : 'MISS! 0 PTS'));
-  renderQuestion();
-}
-
-function restartExam() {
-  idx = 0;
-  total = 0;
-  renderQuestion();
-}
-
-renderQuestion();
+<script src="app.js"></script>
+</body>
+</html>
