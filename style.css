@@ -24,7 +24,6 @@ body {
 #fire-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .container { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 24px 18px 80px; }
 
-/* Top Sticky HUD Bar */
 .hud-bar {
   position: sticky; top: 10px; z-index: 50;
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -36,13 +35,12 @@ body {
 .hud-title { font-family: 'Orbitron', sans-serif; color: var(--green); font-weight: 900; font-size: 0.95rem; letter-spacing: 1.5px; }
 .hud-stats { display: flex; align-items: center; gap: 18px; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; }
 .bgm-btn {
-  background: rgba(157, 78, 221, 0.2); border: 1px solid var(--purple); color: #fff;
-  padding: 7px 14px; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; font-weight: 700;
+  background: rgba(157, 78, 221, 0.25); border: 1px solid var(--purple); color: #fff;
+  padding: 8px 14px; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; font-weight: 700;
   border-radius: 4px; cursor: pointer; transition: 0.2s;
 }
 .bgm-btn.playing { background: var(--purple); box-shadow: 0 0 18px var(--purple); }
 
-/* Screen Shake & Flash */
 .shake { animation: shakeAnim 0.35s both; }
 @keyframes shakeAnim {
   10%, 90% { transform: translate3d(-4px, 0, 0); }
@@ -51,7 +49,6 @@ body {
   40%, 60% { transform: translate3d(8px, 0, 0); }
 }
 
-/* System Window */
 .sys-window {
   background: var(--panel);
   border: 2px solid var(--blue);
@@ -74,7 +71,6 @@ body {
 .blink { animation: pulse 1s infinite; color: var(--green); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 
-/* Hero Section */
 .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
 .hero-art {
   width: 100%; border: 2px solid var(--green);
@@ -87,12 +83,10 @@ h1 {
   line-height: 1.2; margin: 10px 0;
 }
 
-/* Bars */
 .stat-row { display: flex; justify-content: space-between; margin: 10px 0 5px; font-weight: 700; color: var(--green); }
 .bar-bg { height: 14px; background: #091124; border: 1px solid var(--blue); border-radius: 4px; overflow: hidden; }
 .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); box-shadow: 0 0 14px var(--green); transition: width 0.4s ease; }
 
-/* Chapter / Story Cards */
 .chapter-badge {
   display: inline-block; background: rgba(0, 229, 255, 0.15); border: 1px solid var(--blue);
   color: var(--blue); font-family: 'Orbitron', sans-serif; font-size: 0.78rem;
@@ -105,7 +99,6 @@ h1 {
 .lore-box h3 { font-family: 'Orbitron', sans-serif; color: var(--gold); font-size: 1.1rem; margin-bottom: 6px; }
 .lore-list { margin-left: 20px; color: #cbd5e1; line-height: 1.65; }
 
-/* Boss Battle Arena */
 .boss-arena {
   background: radial-gradient(circle at top right, rgba(255, 42, 95, 0.16), rgba(9, 18, 40, 0.96));
   border: 2px solid var(--danger); border-radius: 6px; padding: 20px; margin-top: 15px;
@@ -131,7 +124,6 @@ h1 {
 }
 .atk-btn:disabled { opacity: 0.5; cursor: default; border-color: var(--green); color: var(--green); background: transparent; }
 
-/* Quiz Buttons */
 .q-btn {
   display: block; width: 100%; text-align: left; padding: 14px 18px; margin: 10px 0;
   background: rgba(0, 229, 255, 0.09); border: 1px solid var(--blue); border-radius: 4px;
@@ -140,7 +132,6 @@ h1 {
 }
 .q-btn:hover { background: rgba(0, 255, 157, 0.25); border-color: var(--green); transform: translateX(8px); }
 
-/* Floating System Toast */
 #toast {
   position: fixed; bottom: 25px; right: 25px; z-index: 99;
   background: rgba(4, 15, 34, 0.96); border: 2px solid var(--green);
