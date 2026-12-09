@@ -7,12 +7,11 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-void: #030712;
+      --bg-void: #020617;
       --sys-blue: #00d9ff;
       --sys-green: #00ff9d;
-      --sys-purple: #9d4edd;
       --sys-danger: #ff2a5f;
-      --panel: rgba(8, 18, 36, 0.88);
+      --panel: rgba(7, 17, 36, 0.92);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -22,26 +21,24 @@
       font-size: 1.15rem;
       overflow-x: hidden;
       background-image: 
-        radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.15), transparent 60%),
-        linear-gradient(rgba(0, 217, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 217, 255, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 40px 40px, 40px 40px;
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.2), transparent 65%),
+        linear-gradient(rgba(0, 217, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
     }
 
-    /* Floating Green Fire Embers */
-    #embers { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #fire-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .container { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 28px 18px; }
 
-    .container { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 30px 20px; }
-
-    /* Solo Leveling System Window */
+    /* System HUD Windows */
     .sys-window {
       background: var(--panel);
       border: 2px solid var(--sys-blue);
-      box-shadow: 0 0 25px rgba(0, 217, 255, 0.35), inset 0 0 20px rgba(0, 255, 157, 0.1);
-      padding: 28px;
-      margin-bottom: 35px;
+      box-shadow: 0 0 30px rgba(0, 217, 255, 0.35), inset 0 0 25px rgba(0, 255, 157, 0.12);
+      padding: 26px;
+      margin-bottom: 30px;
       position: relative;
-      backdrop-filter: blur(8px);
+      border-radius: 6px;
     }
     .sys-window::before, .sys-window::after {
       content: ''; position: absolute; width: 18px; height: 18px; border: 3px solid var(--sys-green);
@@ -51,210 +48,246 @@
 
     .sys-alert-bar {
       display: flex; align-items: center; gap: 10px;
-      border-bottom: 1px solid rgba(0, 217, 255, 0.4);
+      border-bottom: 1px solid rgba(0, 217, 255, 0.45);
       padding-bottom: 10px; margin-bottom: 18px;
       font-family: 'Orbitron', sans-serif; color: var(--sys-blue);
-      letter-spacing: 2px; font-size: 0.95rem;
+      letter-spacing: 1.5px; font-size: 0.9rem;
     }
-    .blink { animation: pulse 1.2s infinite; color: var(--sys-green); }
+    .blink { animation: pulse 1s infinite; color: var(--sys-green); }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
-    /* Hero Section with Generated Art */
-    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 25px; align-items: center; }
+    /* Hero Layout */
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
     .hero-art {
       width: 100%; border: 2px solid var(--sys-green);
-      box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
-      border-radius: 4px;
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.45);
+      border-radius: 6px;
     }
     h1 {
-      font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900;
-      background: linear-gradient(90deg, #fff, var(--sys-green), var(--sys-blue));
+      font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, var(--sys-green), var(--sys-blue));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       line-height: 1.2; margin: 10px 0;
     }
 
-    /* Stat Bars */
-    .stat-row { display: flex; justify-content: space-between; margin: 8px 0 4px; font-weight: 700; color: var(--sys-green); }
-    .bar-bg { height: 10px; background: #0f172a; border: 1px solid var(--sys-blue); overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--sys-blue), var(--sys-green)); box-shadow: 0 0 10px var(--sys-green); transition: width 0.5s; }
+    /* Bars & Stats */
+    .stat-row { display: flex; justify-content: space-between; margin: 10px 0 5px; font-weight: 700; color: var(--sys-green); }
+    .bar-bg { height: 12px; background: #0f172a; border: 1px solid var(--sys-blue); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--sys-blue), var(--sys-green)); box-shadow: 0 0 12px var(--sys-green); transition: width 0.4s ease; }
 
-    /* Grid Cards */
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    /* Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
     .skill-card {
-      background: rgba(10, 24, 48, 0.9); border: 1px solid rgba(0, 255, 157, 0.4);
-      padding: 20px; transition: 0.25s;
+      background: rgba(11, 27, 54, 0.95); border: 1px solid rgba(0, 255, 157, 0.45);
+      padding: 20px; border-radius: 6px; transition: 0.25s;
     }
-    .skill-card:hover { transform: translateY(-5px); border-color: var(--sys-green); box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
-    .skill-card h3 { font-family: 'Orbitron', sans-serif; color: var(--sys-green); font-size: 1.15rem; margin-bottom: 8px; }
+    .skill-card:hover { transform: translateY(-4px); border-color: var(--sys-green); box-shadow: 0 0 22px rgba(0, 255, 157, 0.35); }
+    .skill-card.purified { border-color: var(--sys-green); background: rgba(0, 255, 157, 0.08); }
+    .skill-card h3 { font-family: 'Orbitron', sans-serif; color: var(--sys-green); font-size: 1.1rem; margin-bottom: 8px; }
 
+    /* Interactive Buttons */
     .sys-btn {
-      background: transparent; color: var(--sys-green); border: 2px solid var(--sys-green);
-      padding: 10px 20px; font-family: 'Orbitron', sans-serif; font-weight: 700;
-      cursor: pointer; margin-top: 12px; width: 100%; transition: 0.2s; letter-spacing: 1px;
+      background: rgba(0, 255, 157, 0.1); color: var(--sys-green); border: 2px solid var(--sys-green);
+      padding: 12px 16px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; margin-top: 14px; width: 100%; border-radius: 4px; transition: 0.2s; letter-spacing: 1px;
     }
-    .sys-btn:hover { background: var(--sys-green); color: #030712; box-shadow: 0 0 20px var(--sys-green); }
+    .sys-btn:hover { background: var(--sys-green); color: #020617; box-shadow: 0 0 22px var(--sys-green); }
+    .sys-btn:disabled { opacity: 0.5; cursor: default; background: transparent; color: var(--sys-green); box-shadow: none; }
 
-    /* Quiz Buttons */
     .q-btn {
       display: block; width: 100%; text-align: left; padding: 14px 18px; margin: 10px 0;
-      background: rgba(0, 217, 255, 0.08); border: 1px solid var(--sys-blue);
+      background: rgba(0, 217, 255, 0.1); border: 1px solid var(--sys-blue); border-radius: 4px;
       color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 600;
       cursor: pointer; transition: 0.2s;
     }
-    .q-btn:hover { background: rgba(0, 255, 157, 0.2); border-color: var(--sys-green); padding-left: 25px; }
+    .q-btn:hover { background: rgba(0, 255, 157, 0.25); border-color: var(--sys-green); transform: translateX(6px); }
+
+    /* Floating System Toast */
+    #toast {
+      position: fixed; bottom: 25px; right: 25px; z-index: 99;
+      background: rgba(4, 15, 34, 0.95); border: 2px solid var(--sys-green);
+      color: var(--sys-green); font-family: 'Orbitron', sans-serif; font-size: 0.85rem;
+      padding: 14px 20px; border-radius: 6px; box-shadow: 0 0 25px rgba(0, 255, 157, 0.5);
+      display: none;
+    }
 
     @media(max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-<canvas id="embers"></canvas>
+<canvas id="fire-canvas"></canvas>
+<div id="toast"></div>
 
 <div class="container">
 
-  <!-- MAIN SYSTEM AWAKENING WINDOW -->
+  <!-- HERO AWAKENING -->
   <div class="sys-window">
-    <div class="sys-alert-bar"><span class="blink">◆</span> [SYSTEM NOTIFICATION: PLAYER AWAKENED // CLASS IX SEMINAR]</div>
+    <div class="sys-alert-bar"><span class="blink">◆</span> [SYSTEM NOTIFICATION: SHADOW MONARCH AWAKENED // CLASS IX]</div>
     <div class="hero-grid">
       <div>
-        <div style="color:var(--sys-blue); font-family:'Orbitron'; font-size:0.9rem;">QUEST TITLE: OPERATION NEO-TERRA</div>
+        <div style="color:var(--sys-blue); font-family:'Orbitron'; font-size:0.88rem;">MAIN QUEST: OPERATION NEO-TERRA</div>
         <h1>GREEN SKILLS: SHADOW MONARCH OF EARTH</h1>
-        <p style="color:#cbd5e1; margin-bottom:15px;">
-          The planet's Mana (Resources) is collapsing. Only Hunters who master <strong>Green Skills</strong>—sustainable tech, clean energy, and zero-waste combat—can save the future.
+        <p style="color:#cbd5e1; margin-bottom:14px;">
+          Earth's Mana (Natural Resources) is collapsing. Master <strong>CBSE Green Skills</strong>—renewable power, circular waste combat, and sustainable tech—to unlock S-Rank status.
         </p>
         <div class="stat-row"><span>ECO-MANA LEVEL</span><span id="xp-text">LVL 01 (20%)</span></div>
         <div class="bar-bg"><div class="bar-fill" id="xp-bar" style="width:20%;"></div></div>
-        <p style="font-size:0.95rem; color:#94a3b8; margin-top:10px;">▶ Defeat the 3 Calamity Bosses below to level up your Hunter Rank!</p>
+        <p style="font-size:0.95rem; color:#94a3b8; margin-top:10px;">▶ Click the attack buttons below to purify all 4 Calamity Bosses!</p>
       </div>
       <div>
-        <img src="hero.png" alt="Eco Shadow Monarch" class="hero-art" />
+        <img src="hero.png" alt="Shadow Monarch of Earth" class="hero-art" />
       </div>
     </div>
   </div>
 
   <!-- STAGE 1: BOSS RAIDS -->
   <div class="sys-window">
-    <div class="sys-alert-bar"><span class="blink">▲</span> [EMERGENCY QUEST: PURIFY THE 3 CALAMITY BOSSES]</div>
-    <div class="grid-3">
-      <div class="skill-card">
-        <h3>[BOSS] E-WASTE GOLEM</h3>
-        <p style="color:#94a3b8; font-size:1rem;">Toxic circuit boards &amp; discarded batteries poisoning groundwater.</p>
+    <div class="sys-alert-bar"><span class="blink">▲</span> [DUNGEON BREAK: PURIFY THE 4 CALAMITY BOSSES]</div>
+    <div class="grid-2">
+      <div class="skill-card" id="card-1">
+        <h3>[BOSS 01] E-WASTE GOLEM</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Discarded phones, batteries &amp; circuit boards leaking lead into soil.</p>
         <div class="stat-row"><span style="color:var(--sys-danger);" id="b1-txt">BOSS HP: 100%</span></div>
         <div class="bar-bg"><div class="bar-fill" id="b1-bar" style="width:100%; background:var(--sys-danger);"></div></div>
-        <button class="sys-btn" onclick="raidBoss(1, 'E-WASTE RECYCLING')">[SKILL: E-RECYCLE SLASH]</button>
+        <button class="sys-btn" id="btn-1" onclick="raidBoss(1, 'E-WASTE RECOVERY')">[ATTACK: E-RECYCLE SLASH]</button>
       </div>
-      <div class="skill-card">
-        <h3>[BOSS] CARBON HYDRA</h3>
-        <p style="color:#94a3b8; font-size:1rem;">Fossil fuel emissions &amp; wasted classroom electricity.</p>
+      <div class="skill-card" id="card-2">
+        <h3>[BOSS 02] CARBON HYDRA</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Coal power emissions &amp; wasted classroom lights/fans.</p>
         <div class="stat-row"><span style="color:var(--sys-danger);" id="b2-txt">BOSS HP: 100%</span></div>
         <div class="bar-bg"><div class="bar-fill" id="b2-bar" style="width:100%; background:var(--sys-danger);"></div></div>
-        <button class="sys-btn" onclick="raidBoss(2, 'SOLAR & SMART GRIDS')">[SKILL: SOLAR OVERDRIVE]</button>
+        <button class="sys-btn" id="btn-2" onclick="raidBoss(2, 'SOLAR OVERDRIVE')">[ATTACK: SOLAR NOVA]</button>
       </div>
-      <div class="skill-card">
-        <h3>[BOSS] PLASTIC LEVIATHAN</h3>
-        <p style="color:#94a3b8; font-size:1rem;">Single-use plastics choking rivers and marine ecosystems.</p>
+      <div class="skill-card" id="card-3">
+        <h3>[BOSS 03] PLASTIC LEVIATHAN</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Single-use plastic bottles &amp; wrappers choking rivers.</p>
         <div class="stat-row"><span style="color:var(--sys-danger);" id="b3-txt">BOSS HP: 100%</span></div>
         <div class="bar-bg"><div class="bar-fill" id="b3-bar" style="width:100%; background:var(--sys-danger);"></div></div>
-        <button class="sys-btn" onclick="raidBoss(3, '3Rs CIRCULAR ECONOMY')">[SKILL: ZERO-WASTE VOID]</button>
+        <button class="sys-btn" id="btn-3" onclick="raidBoss(3, '3Rs CIRCULAR SHIELD')">[ATTACK: ZERO-WASTE VOID]</button>
+      </div>
+      <div class="skill-card" id="card-4">
+        <h3>[BOSS 04] DROUGHT SPECTRE</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Wasted freshwater &amp; deforestation destroying biodiversity.</p>
+        <div class="stat-row"><span style="color:var(--sys-danger);" id="b4-txt">BOSS HP: 100%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="b4-bar" style="width:100%; background:var(--sys-danger);"></div></div>
+        <button class="sys-btn" id="btn-4" onclick="raidBoss(4, 'RAINWATER HARVESTING')">[ATTACK: HYDRO-MONARCH]</button>
       </div>
     </div>
   </div>
 
-  <!-- STAGE 2: GREEN HUNTER CLASSES -->
+  <!-- STAGE 2: CBSE GREEN SKILLS CODEX -->
   <div class="sys-window">
-    <div class="sys-alert-bar"><span class="blink">★</span> [CLASS CHANGE: REAL-WORLD GREEN CAREERS]</div>
+    <div class="sys-alert-bar"><span class="blink">★</span> [SKILL CODEX: 3 PILLARS OF GREEN ECONOMY]</div>
     <div class="grid-3">
       <div class="skill-card">
-        <h3>⚡ SOLAR ARCHITECT</h3>
-        <p><strong>CBSE Green Skill:</strong> Renewable Energy Tech</p>
-        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Builds solar grids &amp; wind farms to replace coal power.</p>
+        <h3>⚡ CLEAN ENERGY</h3>
+        <p style="color:#94a3b8; font-size:0.98rem;">Replacing fossil fuels with <strong>Solar, Wind &amp; Biogas</strong> to cut greenhouse gases.</p>
       </div>
       <div class="skill-card">
-        <h3>🌿 BIO-ALCHEMIST</h3>
-        <p><strong>CBSE Green Skill:</strong> Sustainable Agriculture</p>
-        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Uses hydroponics &amp; vertical farming to save 90% water.</p>
-      </div>
-      <div class="skill-card">
-        <h3>🛡️ ECO-ENGINEER</h3>
-        <p><strong>CBSE Green Skill:</strong> Green Transport &amp; EV</p>
-        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Designs electric vehicles and zero-emission smart cities.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- STAGE 3: HUNTER RANK EXAM -->
-  <div class="sys-window" id="quiz-window">
-    <div class="sys-alert-bar"><span class="blink">◈</span> [HUNTER ASSOCIATION RANK EVALUATION // 5 QUESTIONS]</div>
-    <div id="quiz-body">
-      <div style="color:var(--sys-blue); font-family:'Orbitron'; margin-bottom:8px;">EVALUATION 1 / 5</div>
-      <h2 style="margin-bottom:15px;">What is the main goal of "Green Skills" in Class 9?</h2>
-      <button class="q-btn" onclick="nextQ(20)">A) Using knowledge &amp; tech to protect the environment and live sustainably</button>
-      <button class="q-btn" onclick="nextQ(0)">B) Increasing factory smoke for faster production</button>
-      <button class="q-btn" onclick="nextQ(5)">C) Using more single-use plastic products</button>
-    </div>
-  </div>
-
-</div>
-
-<script>
-  // Green Fire Ember Animation
-  const c = document.getElementById('embers'), ctx = c.getContext('2d');
+        <h3>♻️ 3Rs &amp; UPCYCLING</h3>
 Use code with caution.
-c.width = window.innerWidth; c.height = window.innerHeight;
-let pts = Array.from({length: 45}, () => ({
-x: Math.random()*c.width, y: Math.random()*c.height,
-r: Math.random()*3+1, s: Math.random()1.5+0.5
+Reduce, Reuse, Recycle: Turning waste into raw material for a zero-landfill world.
+🌱 GREEN CAREERS
+Solar Engineers, Eco-Architects & Organic Farmers building sustainable cities.
+◈ [HUNTER ASSOCIATION RANK EVALUATION // 5 QUESTIONS]
+
+// 1. Live Fire Ember Animation
+const canvas = document.getElementById('fire-canvas');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const flames = Array.from({ length: 70 }, () => ({
+x: Math.random() * canvas.width,
+y: Math.random() * canvas.height,
+r: Math.random() * 4 + 1.5,
+vy: Math.random() * 2 + 0.8,
+vx: (Math.random() - 0.5) * 0.7,
+color: Math.random() > 0.35 ? 'rgba(0, 255, 157, 0.65)' : 'rgba(0, 217, 255, 0.6)'
 }));
-function drawEmbers() {
-ctx.clearRect(0,0,c.width,c.height);
-pts.forEach(p => {
-ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI2);
-ctx.fillStyle = 'rgba(0, 255, 157, 0.55)'; ctx.fill();
-p.y -= p.s; if(p.y < 0) { p.y = c.height; p.x = Math.random()*c.width; }
+function animateFire() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+flames.forEach(f => {
+ctx.beginPath();
+ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+ctx.fillStyle = f.color;
+ctx.shadowBlur = 12;
+ctx.shadowColor = f.color;
+ctx.fill();
+f.y -= f.vy;
+f.x += Math.sin(f.y * 0.03) * 0.5 + f.vx;
+if (f.y < -10) { f.y = canvas.height + 10; f.x = Math.random() * canvas.width; }
 });
-requestAnimationFrame(drawEmbers);
+requestAnimationFrame(animateFire);
 }
-drawEmbers();
-// Boss Raid Logic
-let xp = 20, defeated = {};
+animateFire();
+// Toast Popup
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.innerText = msg;
+t.style.display = 'block';
+clearTimeout(window.toastTimer);
+window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+// 2. Boss Raid Logic
+let xp = 20;
+const defeated = {};
 function raidBoss(id, skill) {
-if(defeated[id]) return;
+if (defeated[id]) return;
 defeated[id] = true;
-document.getElementById('b'+id+'-bar').style.width = '0%';
-const txt = document.getElementById('b'+id+'-txt');
+document.getElementById('b' + id + '-bar').style.width = '0%';
+const txt = document.getElementById('b' + id + '-txt');
 txt.innerText = 'PURIFIED BY ' + skill + '!';
 txt.style.color = '#00ff9d';
-xp = Math.min(100, xp + 27);
+document.getElementById('card-' + id).classList.add('purified');
+const btn = document.getElementById('btn-' + id);
+btn.innerText = '✔ BOSS DEFEATED (+20 XP)';
+btn.disabled = true;
+xp = Math.min(100, xp + 20);
 document.getElementById('xp-bar').style.width = xp + '%';
-document.getElementById('xp-text').innerText = xp >= 100 ? 'MAX LEVEL [S-RANK]' : 'LVL 0' + Math.floor(xp/20) + ' (' + xp + '%)';
+document.getElementById('xp-text').innerText = xp >= 100 ? 'MAX LEVEL [S-RANK MONARCH 🔥]' : 'LVL 0' + Math.floor(xp / 20) + ' (' + xp + '%)';
+showToast('[SYSTEM] BOSS PURIFIED! +20 ECO-MANA');
 }
-// 5-Question Hunter Exam
+// 3. Interactive 5-Question Hunter Exam
 const exam = [
-{ q: "What is the main goal of 'Green Skills' in Class 9?", opts: [["A) Using knowledge & tech to protect the environment and live sustainably", 20], ["B) Increasing factory smoke for faster production", 0], ["C) Using more single-use plastic products", 5]] },
+{ q: "What is the primary goal of 'Green Skills' in Class 9?", opts: [["A) Using knowledge & tech to protect the environment and live sustainably", 20], ["B) Increasing factory smoke for faster production", 0], ["C) Using more single-use plastic products", 5]] },
 { q: "Which of these is a 100% clean, renewable energy source?", opts: [["A) Solar & Wind Energy", 20], ["B) Coal & Petroleum", 0], ["C) Natural Gas", 5]] },
 { q: "What do the 3Rs of Green Skills stand for?", opts: [["A) Reduce, Reuse, Recycle", 20], ["B) Run, Rest, Repeat", 0], ["C) Read, React, Record", 0]] },
 { q: "How can students apply Green Skills in school daily?", opts: [["A) Switching off fans/lights when leaving & carrying steel bottles", 20], ["B) Leaving classroom lights on during lunch", 0], ["C) Throwing e-waste in regular bins", 0]] },
 { q: "What is a 'Green Economy'?", opts: [["A) Economic growth that reduces carbon emissions & pollution", 20], ["B) Printing money on green paper", 0], ["C) Cutting forests to build malls", 0]] }
 ];
 let idx = 0, total = 0;
-function nextQ(pts) {
-total += pts; idx++;
+function renderQuestion() {
 const box = document.getElementById('quiz-body');
-if(idx < exam.length) {
-let h = <div style="color:var(--sys-blue); font-family:'Orbitron'; margin-bottom:8px;">EVALUATION ${idx+1} / 5</div>;
-h += <h2 style="margin-bottom:15px;">${exam[idx].q}</h2>;
-exam[idx].opts.forEach(o => { h += <button class="q-btn" onclick="nextQ(${o[1]})">${o[0]}</button>; });
-box.innerHTML = h;
+if (idx < exam.length) {
+let html = <div style="display:flex; justify-content:space-between; color:var(--sys-blue); font-family:'Orbitron'; margin-bottom:10px;"> <span>EVALUATION ${idx + 1} / 5</span> <span style="color:var(--sys-green);">CURRENT SCORE: ${total} PTS</span> </div>;
+html += <h2 style="margin-bottom:15px;">${exam[idx].q}</h2>;
+exam[idx].opts.forEach(o => {
+html += <button class="q-btn" onclick="answerQ(${o[1]})">${o[0]}</button>;
+});
+box.innerHTML = html;
 } else {
-let rank = "C-RANK HUNTER";
-if(total >= 90) rank = "S-RANK SHADOW MONARCH OF EARTH 🔥";
-else if(total >= 60) rank = "A-RANK ECO-GUARDIAN ⚡";
+let rank = 'C-RANK HUNTER';
+if (total >= 90) rank = 'S-RANK SHADOW MONARCH OF EARTH 🔥';
+else if (total >= 60) rank = 'A-RANK ECO-GUARDIAN ⚡';
 box.innerHTML = `
 [EVALUATION COMPLETE]
 ${rank}
-TOTAL ECO-MANA SCORE: ${total} / 100
+FINAL ECO-MANA SCORE: ${total} / 100
 [RE-EVALUATE NEXT HUNTER]
 `;
 }
 }
-function restartExam() { idx = -1; total = 0; nextQ(0); }
+function answerQ(pts) {
+total += pts;
+idx++;
+showToast(pts === 20 ? '✔ CRITICAL HIT! +20 PTS' : (pts > 0 ? '▲ PARTIAL HIT! +5 PTS' : '✖ MISS! 0 PTS'));
+renderQuestion();
+}
+function restartExam() {
+idx = 0;
+total = 0;
+renderQuestion();
+}
+renderQuestion();
