@@ -240,7 +240,6 @@ function answerQ(pts) {
 function restartExam() {
   idx = 0;
   total = 0;
-Use code with caution.
 renderQuestion();
 }
 renderQuestion();
