@@ -19,9 +19,7 @@ function toggleBGM() {
   }
 }
 
-/* Hiroyuki Sawano / Solo Leveling Style Multi-Layer Synth + Drum Engine */
 function startEpicAnimeBGM() {
-  // D Minor Epic Anime Progression (D, Bb, G, A)
   var bassSeq = [73.42, 73.42, 73.42, 73.42, 58.27, 58.27, 49.00, 55.00];
   var leadSeq = [293.66, 349.23, 440.00, 523.25, 466.16, 440.00, 349.23, 329.63,
                  293.66, 349.23, 440.00, 587.33, 523.25, 466.16, 440.00, 415.30];
@@ -31,7 +29,6 @@ function startEpicAnimeBGM() {
     if (!bgmPlaying) return;
     var now = audioCtx.currentTime;
 
-    // 1. Sub-Bass Pulse (Every step)
     var bassOsc = audioCtx.createOscillator();
     var bassGain = audioCtx.createGain();
     bassOsc.type = 'sawtooth';
@@ -43,7 +40,6 @@ function startEpicAnimeBGM() {
     bassOsc.start(now);
     bassOsc.stop(now + 0.16);
 
-    // 2. Heroic Anime Synth Lead Arpeggio
     var leadOsc = audioCtx.createOscillator();
     var leadGain = audioCtx.createGain();
     leadOsc.type = 'triangle';
@@ -55,7 +51,6 @@ function startEpicAnimeBGM() {
     leadOsc.start(now);
     leadOsc.stop(now + 0.17);
 
-    // 3. Punchy Kick Drum on Beats 0, 4, 8, 12
     if (step % 4 === 0) {
       var kickOsc = audioCtx.createOscillator();
       var kickGain = audioCtx.createGain();
@@ -70,7 +65,6 @@ function startEpicAnimeBGM() {
       kickOsc.stop(now + 0.15);
     }
 
-    // 4. Snare Hit on Beats 2, 6, 10, 14
     if (step % 4 === 2) {
       var snareOsc = audioCtx.createOscillator();
       var snareGain = audioCtx.createGain();
@@ -86,7 +80,7 @@ function startEpicAnimeBGM() {
     }
 
     step++;
-  }, 175); // Fast 170 BPM Anime Battle Tempo
+  }, 175);
 }
 
 function playSlashSFX() {
@@ -123,7 +117,6 @@ function playVictorySFX() {
   });
 }
 
-/* Fire Particles */
 var canvas = document.getElementById('fire-canvas');
 var ctx = canvas.getContext('2d');
 function resize() {
@@ -168,6 +161,7 @@ animateFire();
 
 function showToast(msg) {
   var t = document.getElementById('toast');
+  if (!t) return;
   t.innerText = msg;
   t.style.display = 'block';
   clearTimeout(window.toastTimer);
@@ -176,7 +170,6 @@ function showToast(msg) {
   }, 2600);
 }
 
-/* Multi-Hit Boss Combat */
 var bossHP = { 1: 100, 2: 100, 3: 100 };
 var xp = 10;
 var combo = 0;
@@ -186,15 +179,18 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
 
   playSlashSFX();
   var body = document.getElementById('main-body');
-  body.classList.remove('shake');
-  void body.offsetWidth;
-  body.classList.add('shake');
+  if (body) {
+    body.classList.remove('shake');
+    void body.offsetWidth;
+    body.classList.add('shake');
+  }
 
   btnEl.disabled = true;
   btnEl.innerText = 'EXECUTED: ' + skillName;
 
   combo++;
-  document.getElementById('hud-combo').innerText = combo + 'x COMBO';
+  var comboEl = document.getElementById('hud-combo');
+  if (comboEl) comboEl.innerText = combo + 'x COMBO';
 
   bossHP[bossId] = Math.max(0, bossHP[bossId] - dmg);
   document.getElementById('hp-bar-' + bossId).style.width = bossHP[bossId] + '%';
@@ -202,12 +198,13 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
 
   xp = Math.min(100, xp + 10);
   document.getElementById('xp-bar').style.width = xp + '%';
-  document.getElementById('hud-mana').innerText = 'MANA: ' + xp + '%';
+  var manaEl = document.getElementById('hud-mana');
+  if (manaEl) manaEl.innerText = 'MANA: ' + xp + '%';
 
   if (bossHP[bossId] === 0) {
     playVictorySFX();
     var arena = document.getElementById('arena-' + bossId);
-    arena.classList.add('defeated');
+    if (arena) arena.classList.add('defeated');
     document.getElementById('hp-txt-' + bossId).innerText = 'PURIFIED!';
     document.getElementById('hp-txt-' + bossId).style.color = '#00ff9d';
     showToast('BOSS ' + bossId + ' DEFEATED! +30 BONUS MANA');
@@ -215,15 +212,16 @@ function hitBoss(bossId, dmg, skillName, btnEl) {
     showToast('CRITICAL HIT! -' + dmg + ' HP (' + combo + 'x COMBO)');
   }
 
+  var xpTextEl = document.getElementById('xp-text');
+  var rankEl = document.getElementById('hud-rank');
   if (xp >= 100) {
-    document.getElementById('xp-text').innerText = 'MAX LEVEL [S-RANK MONARCH]';
-    document.getElementById('hud-rank').innerText = 'RANK: S-MONARCH';
+    if (xpTextEl) xpTextEl.innerText = 'MAX LEVEL [S-RANK MONARCH]';
+    if (rankEl) rankEl.innerText = 'RANK: S-MONARCH';
   } else {
-    document.getElementById('xp-text').innerText = 'LVL 0' + Math.ceil(xp / 20) + ' (' + xp + '%)';
+    if (xpTextEl) xpTextEl.innerText = 'LVL 0' + Math.ceil(xp / 20) + ' (' + xp + '%)';
   }
 }
 
-/* Interactive 5-Question S-Rank Exam */
 var exam = [
   { q: "1. What is the main purpose of 'Green Skills' in Class 9?", opts: [["A) Using knowledge and eco-tech to protect nature and live sustainably", 20], ["B) Burning more fossil fuels for faster factories", 0], ["C) Increasing single-use plastic production", 5]] },
   { q: "2. Which sector is a major part of India's Green Economy?", opts: [["A) Solar and Wind Renewable Energy", 20], ["B) Coal Mining and Oil Refining", 0], ["C) Deforestation for Landfills", 5]] },
@@ -235,6 +233,7 @@ var idx = 0, total = 0;
 
 function renderQuestion() {
   var box = document.getElementById('quiz-body');
+  if (!box) return;
   if (idx < exam.length) {
     var html = '<div style="display:flex; justify-content:space-between; color:#00e5ff; font-family:Orbitron, sans-serif; margin-bottom:10px;">';
     html += '<span>TRIAL ' + (idx + 1) + ' OF 5</span>';
@@ -257,14 +256,15 @@ function renderQuestion() {
   }
 }
 
-Use code with caution.
 function answerQ(pts) {
-playSlashSFX();
-total += pts;
-idx++;
-showToast(pts === 20 ? 'CRITICAL HIT! +20 PTS' : (pts > 0 ? 'PARTIAL HIT! +5 PTS' : 'MISS! 0 PTS'));
-renderQuestion();
+  playSlashSFX();
+  total += pts;
+  idx++;
+  showToast(pts === 20 ? 'CRITICAL HIT! +20 PTS' : (pts > 0 ? 'PARTIAL HIT! +5 PTS' : 'MISS! 0 PTS'));
+  renderQuestion();
 }
+
+Use code with caution.
 function restartExam() {
 idx = 0;
 total = 0;
