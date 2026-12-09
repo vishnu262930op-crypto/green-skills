@@ -7,7 +7,7 @@ const chapters = [
         badge: "SLIDE 1 OF 4 // THE THREAT",
         title: "WHAT IS THE SMOG HYDRA?",
         bullets: [
-          "Burning coal, petrol, and diesel releases CO₂, sulfur dioxide, and toxic smoke into our atmosphere.",
+          "Burning coal, petrol, and diesel releases CO2, sulfur dioxide, and toxic smoke into our atmosphere.",
           "Fossil fuels trap heat, causing global warming, acid rain, and severe breathing illnesses in cities.",
           "To defeat the Smog Hydra, humanity must switch from dirty fuels to Green Skills."
         ],
@@ -122,7 +122,7 @@ const chapters = [
         badge: "SLIDE 1 OF 3 // THE THREAT",
         title: "THE FINAL BOSS: DROUGHT LEVIATHAN",
         bullets: [
-          "Deforestation destroys wildlife habitats and stops trees from absorbing CO₂.",
+          "Deforestation destroys wildlife habitats and stops trees from absorbing CO2.",
           "Over-pumping borewells and wasting water dries up underground aquifers.",
           "Without trees and water, fertile land turns into barren desert."
         ],
@@ -173,9 +173,6 @@ let bossHp = 100;
 let heroHp = 100;
 let playerLvl = 1;
 
-/* =========================================================
-   CUSTOM SYNTHESIZED ANIME BGM & SFX ENGINE (NO MP3 NEEDED)
-   ========================================================= */
 let audioCtx = null;
 let bgmTimer = null;
 let bgmEnabled = true;
@@ -183,22 +180,26 @@ let stepIndex = 0;
 
 const bgmTracks = {
   hub:   { tempo: 260, wave: "sine",     notes: [261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6] },
-  boss1: { tempo: 155, wave: "sawtooth", notes: [146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8] }, // Smog Hydra (Fast Wind/Synth)
-  boss2: { tempo: 175, wave: "square",   notes: [110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0]  }, // Toxic Golem (Heavy Industrial)
-  boss3: { tempo: 135, wave: "sawtooth", notes: [164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0] }  // Drought Leviathan (Epic Final Boss)
+  boss1: { tempo: 155, wave: "sawtooth", notes: [146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8] },
+  boss2: { tempo: 175, wave: "square",   notes: [110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0]  },
+  boss3: { tempo: 135, wave: "sawtooth", notes: [164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0] }
 };
 
 function initAudio() {
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioCtx = new AudioContextClass();
   }
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
 }
 
 function playBgm(trackName) {
   stopBgm();
   if (!bgmEnabled) return;
   initAudio();
+  if (!audioCtx) return;
 
   const track = bgmTracks[trackName] || bgmTracks.hub;
   stepIndex = 0;
@@ -233,9 +234,9 @@ function stopBgm() {
 function toggleAudio() {
   bgmEnabled = !bgmEnabled;
   const btn = document.getElementById("bgmToggle");
-btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
-if (bgmEnabled) {
-const inBattle = document.body.classList.contains("in-battle");
+  btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+  if (bgmEnabled) {
+    const inBattle = document.body.classList.contains("in-battle");
 playBgm(inBattle ? chapters[currentChapter].bgmMode : "hub");
 } else {
 stopBgm();
@@ -244,6 +245,7 @@ stopBgm();
 function playSfx(type) {
 if (!bgmEnabled) return;
 initAudio();
+if (!audioCtx) return;
 const osc = audioCtx.createOscillator();
 const gain = audioCtx.createGain();
 const now = audioCtx.currentTime;
@@ -273,11 +275,8 @@ gain.connect(audioCtx.destination);
 osc.start(now);
 osc.stop(now + 0.65);
 }
-/* =========================================================
-SCREEN & SLIDE NAVIGATION
-========================================================= */
 function hideAllScreens() {
-document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
 }
 function openBriefing(chapIdx) {
 currentChapter = chapIdx;
@@ -298,12 +297,11 @@ document.getElementById("slideTitle").textContent = slide.title;
 document.getElementById("speakerScript").textContent = "${slide.script}";
 const ul = document.getElementById("slideBullets");
 ul.innerHTML = "";
-slide.bullets.forEach(text => {
+slide.bullets.forEach((text) => {
 const li = document.createElement("li");
 li.textContent = text;
 ul.appendChild(li);
 });
-// Slide progress dots
 const dots = document.getElementById("slideDots");
 dots.innerHTML = "";
 for (let i = 0; i < total; i++) {
@@ -311,7 +309,6 @@ const d = document.createElement("span");
 d.className = "dot" + (i === currentSlide ? " active" : "");
 dots.appendChild(d);
 }
-// Prev / Next button states
 document.getElementById("prevSlideBtn").style.visibility = currentSlide === 0 ? "hidden" : "visible";
 const nextBtn = document.getElementById("nextSlideBtn");
 if (currentSlide === total - 1) {
@@ -331,9 +328,6 @@ return;
 currentSlide = Math.max(0, currentSlide + dir);
 renderSlide();
 }
-/* =========================================================
-BOSS COMBAT LOGIC
-========================================================= */
 function startBattle() {
 qIndex = 0;
 bossHp = 100;
@@ -423,3 +417,9 @@ document.getElementById("bossHpBar").style.width = ${bossHp}%;
 document.getElementById("bossHpText").textContent = ${bossHp}%;
 document.getElementById("heroHpBar").style.width = ${heroHp}%;
 }
+// Expose functions globally for inline onclick attributes
+window.openBriefing = openBriefing;
+window.changeSlide = changeSlide;
+window.startBattle = startBattle;
+window.returnHub = returnHub;
+window.toggleAudio = toggleAudio;
