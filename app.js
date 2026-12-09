@@ -1,3 +1,22 @@
+let currentChapter = 0;
+let currentSlide = 0;
+let qIndex = 0;
+let bossHp = 100;
+let heroHp = 100;
+let playerLvl = 1;
+
+let audioCtx = null;
+let bgmTimer = null;
+let bgmEnabled = true;
+let stepIndex = 0;
+
+const bgmTracks = {
+  hub:   { tempo: 260, wave: "sine",     notes: [261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6] },
+  boss1: { tempo: 155, wave: "sawtooth", notes: [146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8] },
+  boss2: { tempo: 175, wave: "square",   notes: [110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0]  },
+  boss3: { tempo: 135, wave: "sawtooth", notes: [164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0] }
+};
+
 const chapters = [
   {
     name: "CHAPTER I",
@@ -166,35 +185,21 @@ const chapters = [
   }
 ];
 
-let currentChapter = 0;
-let currentSlide = 0;
-let qIndex = 0;
-let bossHp = 100;
-let heroHp = 100;
-let playerLvl = 1;
-
-let audioCtx = null;
-let bgmTimer = null;
-let bgmEnabled = true;
-let stepIndex = 0;
-
-const bgmTracks = {
-  hub:   { tempo: 260, wave: "sine",     notes: new Array(261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6) },
-  boss1: { tempo: 155, wave: "sawtooth", notes: new Array(146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8) },
-  boss2: { tempo: 175, wave: "square",   notes: new Array(110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0)  },
-  boss3: { tempo: 135, wave: "sawtooth", notes: new Array(164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0) }
-};
-
 function initAudio() {
   try {
     if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) audioCtx = new AudioContextClass();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   } catch (e) {}
+}
+
+function stopBgm() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
 }
 
 function playBgm(trackName) {
@@ -206,7 +211,7 @@ function playBgm(trackName) {
   const track = bgmTracks[trackName] || bgmTracks.hub;
   stepIndex = 0;
 
-  bgmTimer = setInterval(() => {
+  bgmTimer = setInterval(function () {
     if (!bgmEnabled || !audioCtx) return;
     try {
       const freq = track.notes[stepIndex % track.notes.length];
@@ -225,16 +230,10 @@ function playBgm(trackName) {
   }, track.tempo);
 }
 
-function stopBgm() {
-  if (bgmTimer) {
-    clearInterval(bgmTimer);
-    bgmTimer = null;
-  }
-}
-
 function toggleAudio() {
   bgmEnabled = !bgmEnabled;
-  document.getElementById("bgmToggle").textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+  const btn = document.getElementById("bgmToggle");
+  if (btn) btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
   if (bgmEnabled) {
 const inBattle = document.body.classList.contains("in-battle");
 playBgm(inBattle ? chapters[currentChapter].bgmMode : "hub");
@@ -278,7 +277,9 @@ osc.stop(now + 0.65);
 } catch (e) {}
 }
 function hideAllScreens() {
-document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+document.querySelectorAll(".screen").forEach(function (s) {
+s.classList.remove("active");
+});
 }
 function openBriefing(chapIdx) {
 currentChapter = chapIdx;
@@ -293,13 +294,13 @@ function renderSlide() {
 const chap = chapters[currentChapter];
 const slide = chap.slides[currentSlide];
 const total = chap.slides.length;
-document.getElementById("theoryTag").textContent = [ ${chap.name} // SLIDE ${currentSlide + 1} OF ${total} ];
+document.getElementById("theoryTag").textContent = "[ " + chap.name + " // SLIDE " + (currentSlide + 1) + " OF " + total + " ]";
 document.getElementById("slideSubtitle").textContent = slide.badge;
 document.getElementById("slideTitle").textContent = slide.title;
-document.getElementById("speakerScript").textContent = "${slide.script}";
+document.getElementById("speakerScript").textContent = '"' + slide.script + '"';
 const ul = document.getElementById("slideBullets");
 ul.innerHTML = "";
-slide.bullets.forEach((text) => {
+slide.bullets.forEach(function (text) {
 const li = document.createElement("li");
 li.textContent = text;
 ul.appendChild(li);
@@ -308,13 +309,13 @@ const dots = document.getElementById("slideDots");
 dots.innerHTML = "";
 for (let i = 0; i < total; i++) {
 const d = document.createElement("span");
-d.className = "dot" + (i === currentSlide ? " active" : "");
+d.className = i === currentSlide ? "dot active" : "dot";
 dots.appendChild(d);
 }
 document.getElementById("prevSlideBtn").style.visibility = currentSlide === 0 ? "hidden" : "visible";
 const nextBtn = document.getElementById("nextSlideBtn");
 if (currentSlide === total - 1) {
-nextBtn.textContent = [ INITIATE BOSS ${currentChapter + 1} FIGHT >> ];
+nextBtn.textContent = "[ INITIATE BOSS " + (currentChapter + 1) + " FIGHT >> ]";
 nextBtn.classList.add("fight-btn");
 } else {
 nextBtn.textContent = "NEXT SLIDE >";
@@ -342,20 +343,20 @@ document.getElementById("bossName").textContent = data.boss;
 document.getElementById("bossImg").src = data.img;
 updateBars();
 document.getElementById("combatLog").style.color = "#00ff88";
-document.getElementById("combatLog").textContent = [SYSTEM] ${data.boss} appeared! Use your slide knowledge to attack!;
+document.getElementById("combatLog").textContent = "[SYSTEM] " + data.boss + " appeared! Use your slide knowledge to attack!";
 loadQuestion();
 }
 function loadQuestion() {
 const qObj = chapters[currentChapter].questions[qIndex];
-document.getElementById("questionText").textContent = Q${qIndex + 1}: ${qObj.q};
+document.getElementById("questionText").textContent = "Q" + (qIndex + 1) + ": " + qObj.q;
 const grid = document.getElementById("optionsGrid");
 grid.innerHTML = "";
-qObj.opts.forEach((optText, idx) => {
+qObj.opts.forEach(function (optText, idx) {
 const btn = document.createElement("button");
 btn.type = "button";
 btn.className = "opt-btn";
-btn.textContent = [${String.fromCharCode(65 + idx)}] ${optText};
-btn.addEventListener("click", () => handleAttack(idx));
+btn.textContent = "[" + String.fromCharCode(65 + idx) + "] " + optText;
+btn.setAttribute("data-opt", String(idx));
 grid.appendChild(btn);
 });
 }
@@ -372,7 +373,7 @@ bossSprite.classList.remove("hit");
 void bossSprite.offsetWidth;
 bossSprite.classList.add("hit");
 log.style.color = "#00ff88";
-log.textContent = CRITICAL HIT! Green Skill struck for ${dmgPerHit}% Boss HP damage!;
+log.textContent = "CRITICAL HIT! Green Skill struck for " + dmgPerHit + "% Boss HP damage!";
 updateBars();
 if (bossHp === 0) {
 winChapter();
@@ -393,32 +394,29 @@ playSfx("win");
 playBgm("hub");
 playerLvl++;
 document.getElementById("playerLvl").textContent = playerLvl;
-document.getElementById("heroXpBar").style.width = ${Math.min(100, playerLvl * 33)}%;
-const slot = document.getElementById(slot${currentChapter});
+document.getElementById("heroXpBar").style.width = Math.min(100, playerLvl * 33) + "%";
+const slot = document.getElementById("slot" + currentChapter);
+if (slot) {
 slot.classList.remove("locked");
 slot.querySelector("span").textContent = "CLEARED";
+}
 const hasNextChapter = currentChapter + 1 < chapters.length;
 const grid = document.getElementById("optionsGrid");
 document.getElementById("combatLog").style.color = "#00f0ff";
-if (hasNextChapter) {
-document.getElementById("combatLog").textContent = BOSS DEFEATED! Badge ${currentChapter + 1} unlocked! Proceed to Chapter ${currentChapter + 2} Slides!;
-const nextChapBtn = document.createElement("button");
-nextChapBtn.type = "button";
-nextChapBtn.className = "sys-btn";
-nextChapBtn.textContent = [ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES >> ];
-nextChapBtn.addEventListener("click", () => openBriefing(currentChapter + 1));
 grid.innerHTML = "";
-grid.appendChild(nextChapBtn);
+const nextBtn = document.createElement("button");
+nextBtn.type = "button";
+nextBtn.className = "sys-btn";
+if (hasNextChapter) {
+document.getElementById("combatLog").textContent = "BOSS DEFEATED! Badge " + (currentChapter + 1) + " unlocked! Proceed to Chapter " + (currentChapter + 2) + " Slides!";
+nextBtn.textContent = "[ PROCEED TO CHAPTER " + (currentChapter + 2) + " SLIDES >> ]";
+nextBtn.setAttribute("data-next-chap", String(currentChapter + 1));
 } else {
 document.getElementById("combatLog").textContent = "ALL 3 CALAMITY BOSSES DEFEATED! Biosphere Saved — View your 3 Victory Badges!";
-const hubBtn = document.createElement("button");
-hubBtn.type = "button";
-hubBtn.className = "sys-btn";
-hubBtn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
-hubBtn.addEventListener("click", returnHub);
-grid.innerHTML = "";
-grid.appendChild(hubBtn);
+nextBtn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
+nextBtn.id = "finishAllBtn";
 }
+grid.appendChild(nextBtn);
 }
 function returnHub() {
 playBgm("hub");
@@ -427,21 +425,20 @@ hideAllScreens();
 document.getElementById("hubScreen").classList.add("active");
 }
 function updateBars() {
-document.getElementById("bossHpBar").style.width = ${bossHp}%;
-document.getElementById("bossHpText").textContent = ${bossHp}%;
-document.getElementById("heroHpBar").style.width = ${heroHp}%;
+document.getElementById("bossHpBar").style.width = bossHp + "%";
+document.getElementById("bossHpText").textContent = bossHp + "%";
+document.getElementById("heroHpBar").style.width = heroHp + "%";
 }
-document.addEventListener("DOMContentLoaded", () => {
-document.getElementById("bgmToggle").addEventListener("click", toggleAudio);
-document.getElementById("megaStartBtn").addEventListener("click", () => openBriefing(0));
-document.getElementById("theoryHubBtn").addEventListener("click", returnHub);
-document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
-document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
-document.getElementById("reviewSlidesBtn").addEventListener("click", () => openBriefing(currentChapter));
-document.querySelectorAll(".jump-btn").forEach((btn) => {
-btn.addEventListener("click", () => {
-const chap = parseInt(btn.getAttribute("data-chap"), 10);
-openBriefing(chap);
-});
-});
+document.addEventListener("click", function (e) {
+const btn = e.target.closest("button");
+if (!btn) return;
+if (btn.id === "bgmToggle") toggleAudio();
+else if (btn.id === "megaStartBtn") openBriefing(0);
+else if (btn.id === "theoryHubBtn" || btn.id === "finishAllBtn") returnHub();
+else if (btn.id === "prevSlideBtn") changeSlide(-1);
+else if (btn.id === "nextSlideBtn") changeSlide(1);
+else if (btn.id === "reviewSlidesBtn") openBriefing(currentChapter);
+else if (btn.classList.contains("jump-btn")) openBriefing(parseInt(btn.getAttribute("data-chap"), 10));
+else if (btn.hasAttribute("data-opt")) handleAttack(parseInt(btn.getAttribute("data-opt"), 10));
+else if (btn.hasAttribute("data-next-chap")) openBriefing(parseInt(btn.getAttribute("data-next-chap"), 10));
 });
