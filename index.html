@@ -3,286 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEO-TERRA // Anime Manga Green Skills Seminar</title>
+  <title>[SYSTEM] GREEN SKILLS AWAKENING</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #060b14;
-      --card: #0e1726;
-      --neon: #00f5a0;
-      --cyan: #00d9f5;
-      --gold: #ffd166;
-      --red: #ff2a5f;
+      --bg-void: #030712;
+      --sys-blue: #00d9ff;
+      --sys-green: #00ff9d;
+      --sys-purple: #9d4edd;
+      --sys-danger: #ff2a5f;
+      --panel: rgba(8, 18, 36, 0.88);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: #fff;
-      font-family: 'Poppins', sans-serif;
-      background-image: radial-gradient(#13233d 1px, transparent 1px);
-      background-size: 24px 24px;
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.15rem;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 157, 0.15), transparent 60%),
+        linear-gradient(rgba(0, 217, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
     }
-    /* Manga Speed-Line Hero Banner */
-    header {
+
+    /* Floating Green Fire Embers */
+    #embers { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+    .container { position: relative; z-index: 1; max-width: 1050px; margin: 0 auto; padding: 30px 20px; }
+
+    /* Solo Leveling System Window */
+    .sys-window {
+      background: var(--panel);
+      border: 2px solid var(--sys-blue);
+      box-shadow: 0 0 25px rgba(0, 217, 255, 0.35), inset 0 0 20px rgba(0, 255, 157, 0.1);
+      padding: 28px;
+      margin-bottom: 35px;
       position: relative;
-      text-align: center;
-      padding: 40px 20px;
-      background: repeating-conic-gradient(from 0deg, #091322 0deg 10deg, #0d1d33 10deg 20deg);
-      border-bottom: 4px solid var(--neon);
-      overflow: hidden;
+      backdrop-filter: blur(8px);
     }
-    .manga-tag {
-      display: inline-block;
-      background: var(--gold);
-      color: #000;
-      font-family: 'Bangers', cursive;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-      padding: 4px 16px;
-      transform: rotate(-2deg);
-      border: 2px solid #000;
-      box-shadow: 4px 4px 0 var(--neon);
+    .sys-window::before, .sys-window::after {
+      content: ''; position: absolute; width: 18px; height: 18px; border: 3px solid var(--sys-green);
+    }
+    .sys-window::before { top: -4px; left: -4px; border-right: none; border-bottom: none; }
+    .sys-window::after { bottom: -4px; right: -4px; border-left: none; border-top: none; }
+
+    .sys-alert-bar {
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(0, 217, 255, 0.4);
+      padding-bottom: 10px; margin-bottom: 18px;
+      font-family: 'Orbitron', sans-serif; color: var(--sys-blue);
+      letter-spacing: 2px; font-size: 0.95rem;
+    }
+    .blink { animation: pulse 1.2s infinite; color: var(--sys-green); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    /* Hero Section with Generated Art */
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 25px; align-items: center; }
+    .hero-art {
+      width: 100%; border: 2px solid var(--sys-green);
+      box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+      border-radius: 4px;
     }
     h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 3rem;
-      font-weight: 900;
-      margin-top: 15px;
-      text-shadow: 0 0 20px rgba(0,245,160,0.6);
-      background: linear-gradient(90deg, var(--neon), var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900;
+      background: linear-gradient(90deg, #fff, var(--sys-green), var(--sys-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.2; margin: 10px 0;
     }
-    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
-    .sec-head {
-      font-family: 'Bangers', cursive;
-      font-size: 2.2rem;
-      letter-spacing: 2px;
-      color: var(--gold);
-      text-shadow: 3px 3px 0 #000;
-      margin: 40px 0 20px;
-      border-left: 6px solid var(--neon);
-      padding-left: 15px;
+
+    /* Stat Bars */
+    .stat-row { display: flex; justify-content: space-between; margin: 8px 0 4px; font-weight: 700; color: var(--sys-green); }
+    .bar-bg { height: 10px; background: #0f172a; border: 1px solid var(--sys-blue); overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--sys-blue), var(--sys-green)); box-shadow: 0 0 10px var(--sys-green); transition: width 0.5s; }
+
+    /* Grid Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .skill-card {
+      background: rgba(10, 24, 48, 0.9); border: 1px solid rgba(0, 255, 157, 0.4);
+      padding: 20px; transition: 0.25s;
     }
-    /* Manga Panel Story Box */
-    .manga-frame {
-      background: #fff;
-      color: #000;
-      border: 5px solid #000;
-      box-shadow: 8px 8px 0 var(--neon);
-      padding: 25px;
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 20px;
-      align-items: center;
-      position: relative;
+    .skill-card:hover { transform: translateY(-5px); border-color: var(--sys-green); box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+    .skill-card h3 { font-family: 'Orbitron', sans-serif; color: var(--sys-green); font-size: 1.15rem; margin-bottom: 8px; }
+
+    .sys-btn {
+      background: transparent; color: var(--sys-green); border: 2px solid var(--sys-green);
+      padding: 10px 20px; font-family: 'Orbitron', sans-serif; font-weight: 700;
+      cursor: pointer; margin-top: 12px; width: 100%; transition: 0.2s; letter-spacing: 1px;
     }
-    .sfx {
-      position: absolute;
-      top: -18px;
-      right: 20px;
-      background: var(--red);
-      color: #fff;
-      font-family: 'Bangers', cursive;
-      font-size: 1.6rem;
-      padding: 2px 14px;
-      border: 3px solid #000;
-      transform: rotate(5deg);
+    .sys-btn:hover { background: var(--sys-green); color: #030712; box-shadow: 0 0 20px var(--sys-green); }
+
+    /* Quiz Buttons */
+    .q-btn {
+      display: block; width: 100%; text-align: left; padding: 14px 18px; margin: 10px 0;
+      background: rgba(0, 217, 255, 0.08); border: 1px solid var(--sys-blue);
+      color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.15rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
     }
-    .speech-bubble {
-      background: #f8fafc;
-      border: 3px solid #000;
-      border-radius: 20px;
-      padding: 18px;
-      font-weight: 600;
-      font-size: 1.05rem;
-      position: relative;
-    }
-    .btn-manga {
-      background: var(--neon);
-      color: #000;
-      font-family: 'Bangers', cursive;
-      font-size: 1.4rem;
-      letter-spacing: 1px;
-      border: 3px solid #000;
-      box-shadow: 4px 4px 0 #000;
-      padding: 10px 24px;
-      cursor: pointer;
-      margin-top: 15px;
-      transition: 0.15s;
-    }
-    .btn-manga:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
-    /* Boss Cards */
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .card {
-      background: var(--card);
-      border: 3px solid var(--cyan);
-      padding: 20px;
-      box-shadow: 6px 6px 0 rgba(0,217,245,0.3);
-    }
-    .hp-bar { height: 16px; background: #1e293b; border: 2px solid #000; margin: 10px 0; }
-    .hp-fill { height: 100%; width: 100%; background: var(--red); transition: 0.4s; }
-    /* Anime Quiz Arena */
-    .quiz-arena {
-      background: var(--card);
-      border: 4px solid var(--gold);
-      box-shadow: 8px 8px 0 var(--gold);
-      padding: 30px;
-      text-align: center;
-      margin-bottom: 50px;
-    }
-    .opt-btn {
-      display: block;
-      width: 100%;
-      max-width: 550px;
-      margin: 12px auto;
-      padding: 14px;
-      background: #16243b;
-      color: #fff;
-      border: 2px solid var(--neon);
-      font-family: 'Poppins', sans-serif;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .opt-btn:hover { background: var(--neon); color: #000; transform: scale(1.02); }
-    @media(max-width: 600px) { .manga-frame { grid-template-columns: 1fr; text-align: center; } }
+    .q-btn:hover { background: rgba(0, 255, 157, 0.2); border-color: var(--sys-green); padding-left: 25px; }
+
+    @media(max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="manga-tag">CHAPTER 09 // CLASS IX SEMINAR</div>
-  <h1>PROJECT: NEO-TERRA</h1>
-  <p style="color:#cbd5e1; margin-top:8px;">An Interactive Anime &amp; Manga Guide to <strong>Green Skills</strong></p>
-</header>
+<canvas id="embers"></canvas>
 
 <div class="container">
 
-  <!-- CHAPTER 1: INTERACTIVE MANGA READER -->
-  <h2 class="sec-head">CHAPTER 1: THE AWAKENING (MANGA STORY)</h2>
-  <div class="manga-frame">
-    <div class="sfx" id="manga-sfx">WHOOSH!!</div>
-    <!-- Custom Anime Hero SVG Artwork -->
-    <svg viewBox="0 0 200 200" width="160" height="160" style="margin:auto; background:#0f172a; border:3px solid #000; border-radius:12px;">
-      <circle cx="100" cy="100" r="85" fill="#00f5a0" opacity="0.15"/>
-      <!-- Anime Spiky Hair -->
-      <polygon points="45,85 35,45 70,60 95,25 115,58 155,40 145,85" fill="#00d9f5" stroke="#000" stroke-width="4"/>
-      <!-- Face -->
-      <path d="M58,80 Q100,155 142,80 Z" fill="#ffe0bd" stroke="#000" stroke-width="4"/>
-      <!-- Anime Eyes -->
-      <polygon points="68,88 90,94 72,102" fill="#000"/>
-      <polygon points="132,88 110,94 128,102" fill="#000"/>
-      <circle cx="76" cy="93" r="3" fill="#00f5a0"/>
-      <circle cx="124" cy="93" r="3" fill="#00f5a0"/>
-      <!-- Confident Smirk -->
-      <path d="M88,118 Q102,126 114,115" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
-      <!-- Eco-Tech Jacket -->
-      <path d="M40,195 L60,142 L140,142 L160,195 Z" fill="#00f5a0" stroke="#000" stroke-width="4"/>
-      <polygon points="85,142 100,175 115,142" fill="#0f172a"/>
-    </svg>
-    <div>
-      <span style="background:#000; color:var(--neon); padding:3px 10px; font-family:'Orbitron'; font-size:0.8rem;" id="panel-num">PANEL 1 OF 4 // HERO: KAI</span>
-      <div class="speech-bubble" id="manga-text" style="margin-top:10px;">
-        "Earth's energy core is dropping fast! Smog, plastic, and e-waste are taking over—unless we unlock <strong>GREEN SKILLS</strong>!"
+  <!-- MAIN SYSTEM AWAKENING WINDOW -->
+  <div class="sys-window">
+    <div class="sys-alert-bar"><span class="blink">◆</span> [SYSTEM NOTIFICATION: PLAYER AWAKENED // CLASS IX SEMINAR]</div>
+    <div class="hero-grid">
+      <div>
+        <div style="color:var(--sys-blue); font-family:'Orbitron'; font-size:0.9rem;">QUEST TITLE: OPERATION NEO-TERRA</div>
+        <h1>GREEN SKILLS: SHADOW MONARCH OF EARTH</h1>
+        <p style="color:#cbd5e1; margin-bottom:15px;">
+          The planet's Mana (Resources) is collapsing. Only Hunters who master <strong>Green Skills</strong>—sustainable tech, clean energy, and zero-waste combat—can save the future.
+        </p>
+        <div class="stat-row"><span>ECO-MANA LEVEL</span><span id="xp-text">LVL 01 (20%)</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="xp-bar" style="width:20%;"></div></div>
+        <p style="font-size:0.95rem; color:#94a3b8; margin-top:10px;">▶ Defeat the 3 Calamity Bosses below to level up your Hunter Rank!</p>
       </div>
-      <button class="btn-manga" onclick="nextPanel()">NEXT MANGA PANEL ▶</button>
+      <div>
+        <img src="hero.png" alt="Eco Shadow Monarch" class="hero-art" />
+      </div>
     </div>
   </div>
 
-  <!-- CHAPTER 2: BOSS BATTLES -->
-  <h2 class="sec-head">CHAPTER 2: DEFEAT THE POLLUTION MONSTERS</h2>
-  <div class="grid">
-    <div class="card">
-      <h3 style="font-family:'Orbitron'; color:var(--gold);">👾 E-WASTE GOLEM</h3>
-      <p style="font-size:0.9rem; color:#cbd5e1;">Toxic old phones &amp; batteries leaking chemicals.</p>
-      <div class="hp-bar"><div class="hp-fill" id="hp1"></div></div>
-      <p id="st1" style="color:var(--red); font-weight:800;">HP: 100% [DANGER]</p>
-      <button class="btn-manga" style="width:100%;" onclick="hitBoss(1,'E-WASTE RECYCLING')">⚡ ATTACK: E-RECYCLE</button>
-    </div>
-    <div class="card">
-      <h3 style="font-family:'Orbitron'; color:var(--gold);">⚡ POWER VAMPIRE</h3>
-      <p style="font-size:0.9rem; color:#cbd5e1;">Wasted classroom lights, fans &amp; fossil fuels.</p>
-      <div class="hp-bar"><div class="hp-fill" id="hp2"></div></div>
-      <p id="st2" style="color:var(--red); font-weight:800;">HP: 100% [DANGER]</p>
-      <button class="btn-manga" style="width:100%;" onclick="hitBoss(2,'SOLAR & SMART SENSORS')">☀️ ATTACK: SOLAR BEAM</button>
-    </div>
-    <div class="card">
-      <h3 style="font-family:'Orbitron'; color:var(--gold);">🐉 PLASTIC HYDRA</h3>
-      <p style="font-size:0.9rem; color:#cbd5e1;">Single-use plastic bottles choking our oceans.</p>
-      <div class="hp-bar"><div class="hp-fill" id="hp3"></div></div>
-      <p id="st3" style="color:var(--red); font-weight:800;">HP: 100% [DANGER]</p>
-      <button class="btn-manga" style="width:100%;" onclick="hitBoss(3,'3Rs: REDUCE, REUSE, RECYCLE')">🌱 ATTACK: ZERO-PLASTIC</button>
+  <!-- STAGE 1: BOSS RAIDS -->
+  <div class="sys-window">
+    <div class="sys-alert-bar"><span class="blink">▲</span> [EMERGENCY QUEST: PURIFY THE 3 CALAMITY BOSSES]</div>
+    <div class="grid-3">
+      <div class="skill-card">
+        <h3>[BOSS] E-WASTE GOLEM</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Toxic circuit boards &amp; discarded batteries poisoning groundwater.</p>
+        <div class="stat-row"><span style="color:var(--sys-danger);" id="b1-txt">BOSS HP: 100%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="b1-bar" style="width:100%; background:var(--sys-danger);"></div></div>
+        <button class="sys-btn" onclick="raidBoss(1, 'E-WASTE RECYCLING')">[SKILL: E-RECYCLE SLASH]</button>
+      </div>
+      <div class="skill-card">
+        <h3>[BOSS] CARBON HYDRA</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Fossil fuel emissions &amp; wasted classroom electricity.</p>
+        <div class="stat-row"><span style="color:var(--sys-danger);" id="b2-txt">BOSS HP: 100%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="b2-bar" style="width:100%; background:var(--sys-danger);"></div></div>
+        <button class="sys-btn" onclick="raidBoss(2, 'SOLAR & SMART GRIDS')">[SKILL: SOLAR OVERDRIVE]</button>
+      </div>
+      <div class="skill-card">
+        <h3>[BOSS] PLASTIC LEVIATHAN</h3>
+        <p style="color:#94a3b8; font-size:1rem;">Single-use plastics choking rivers and marine ecosystems.</p>
+        <div class="stat-row"><span style="color:var(--sys-danger);" id="b3-txt">BOSS HP: 100%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="b3-bar" style="width:100%; background:var(--sys-danger);"></div></div>
+        <button class="sys-btn" onclick="raidBoss(3, '3Rs CIRCULAR ECONOMY')">[SKILL: ZERO-WASTE VOID]</button>
+      </div>
     </div>
   </div>
 
-  <!-- CHAPTER 3: 5-QUESTION ANIME QUIZ ARENA -->
-  <h2 class="sec-head">CHAPTER 3: LIVE ECO-HUNTER RANK QUIZ (5 ROUNDS)</h2>
-  <div class="quiz-arena" id="quiz-box">
-    <div style="color:var(--neon); font-family:'Orbitron'; margin-bottom:10px;">QUESTION 1 OF 5</div>
-    <h3 style="font-size:1.3rem; margin-bottom:15px;">What are "Green Skills" in simple words?</h3>
-    <button class="opt-btn" onclick="ans(20)">Skills that help protect nature &amp; build a sustainable future</button>
-    <button class="opt-btn" onclick="ans(5)">Painting every building green</button>
-    <button class="opt-btn" onclick="ans(0)">Playing video games all day</button>
+  <!-- STAGE 2: GREEN HUNTER CLASSES -->
+  <div class="sys-window">
+    <div class="sys-alert-bar"><span class="blink">★</span> [CLASS CHANGE: REAL-WORLD GREEN CAREERS]</div>
+    <div class="grid-3">
+      <div class="skill-card">
+        <h3>⚡ SOLAR ARCHITECT</h3>
+        <p><strong>CBSE Green Skill:</strong> Renewable Energy Tech</p>
+        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Builds solar grids &amp; wind farms to replace coal power.</p>
+      </div>
+      <div class="skill-card">
+        <h3>🌿 BIO-ALCHEMIST</h3>
+        <p><strong>CBSE Green Skill:</strong> Sustainable Agriculture</p>
+        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Uses hydroponics &amp; vertical farming to save 90% water.</p>
+      </div>
+      <div class="skill-card">
+        <h3>🛡️ ECO-ENGINEER</h3>
+        <p><strong>CBSE Green Skill:</strong> Green Transport &amp; EV</p>
+        <p style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Designs electric vehicles and zero-emission smart cities.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: HUNTER RANK EXAM -->
+  <div class="sys-window" id="quiz-window">
+    <div class="sys-alert-bar"><span class="blink">◈</span> [HUNTER ASSOCIATION RANK EVALUATION // 5 QUESTIONS]</div>
+    <div id="quiz-body">
+      <div style="color:var(--sys-blue); font-family:'Orbitron'; margin-bottom:8px;">EVALUATION 1 / 5</div>
+      <h2 style="margin-bottom:15px;">What is the main goal of "Green Skills" in Class 9?</h2>
+      <button class="q-btn" onclick="nextQ(20)">A) Using knowledge &amp; tech to protect the environment and live sustainably</button>
+      <button class="q-btn" onclick="nextQ(0)">B) Increasing factory smoke for faster production</button>
+      <button class="q-btn" onclick="nextQ(5)">C) Using more single-use plastic products</button>
+    </div>
   </div>
 
 </div>
 
 <script>
-  const panels = [
-    { num: "PANEL 1 OF 4 // HERO: KAI", sfx: "WHOOSH!!", text: `"Earth's energy core is dropping fast! Smog, plastic, and e-waste are taking over—unless we unlock <strong>GREEN SKILLS</strong>!"` },
-    { num: "PANEL 2 OF 4 // WHAT ARE GREEN SKILLS?", sfx: "POWER UP!!", text: `"Green Skills are the knowledge, values, and tech abilities we use to save energy, cut pollution, and live sustainably!"` },
-    { num: "PANEL 3 OF 4 // FUTURE GREEN JOBS", sfx: "LEVEL UP!!", text: `"With Green Skills, Class 9 students can become Solar Engineers, EV Designers, Urban Farmers, and Climate Coders!"` },
-    { num: "PANEL 4 OF 4 // YOUR MISSION", sfx: "LET'S GO!!", text: `"Now it's YOUR turn! Defeat the 3 Pollution Monsters below and take the 5-Question Hunter Rank Quiz on stage!"` }
-  ];
-  let pIdx = 0;
-  function nextPanel() {
-    pIdx = (pIdx + 1) % panels.length;
-    document.getElementById('panel-num').innerText = panels[pIdx].num;
-    document.getElementById('manga-sfx').innerText = panels[pIdx].sfx;
+  // Green Fire Ember Animation
+  const c = document.getElementById('embers'), ctx = c.getContext('2d');
 Use code with caution.
-document.getElementById('manga-text').innerHTML = panels[pIdx].text;
+c.width = window.innerWidth; c.height = window.innerHeight;
+let pts = Array.from({length: 45}, () => ({
+x: Math.random()*c.width, y: Math.random()*c.height,
+r: Math.random()*3+1, s: Math.random()1.5+0.5
+}));
+function drawEmbers() {
+ctx.clearRect(0,0,c.width,c.height);
+pts.forEach(p => {
+ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI2);
+ctx.fillStyle = 'rgba(0, 255, 157, 0.55)'; ctx.fill();
+p.y -= p.s; if(p.y < 0) { p.y = c.height; p.x = Math.random()*c.width; }
+});
+requestAnimationFrame(drawEmbers);
 }
-function hitBoss(id, move) {
-document.getElementById('hp' + id).style.width = '0%';
-document.getElementById('hp' + id).style.background = '#00f5a0';
-const st = document.getElementById('st' + id);
-st.innerText = 'K.O.!! DEFEATED BY ' + move + '!';
-st.style.color = '#00f5a0';
+drawEmbers();
+// Boss Raid Logic
+let xp = 20, defeated = {};
+function raidBoss(id, skill) {
+if(defeated[id]) return;
+defeated[id] = true;
+document.getElementById('b'+id+'-bar').style.width = '0%';
+const txt = document.getElementById('b'+id+'-txt');
+txt.innerText = 'PURIFIED BY ' + skill + '!';
+txt.style.color = '#00ff9d';
+xp = Math.min(100, xp + 27);
+document.getElementById('xp-bar').style.width = xp + '%';
+document.getElementById('xp-text').innerText = xp >= 100 ? 'MAX LEVEL [S-RANK]' : 'LVL 0' + Math.floor(xp/20) + ' (' + xp + '%)';
 }
-const quizData = [
-{ q: "What are 'Green Skills' in simple words?", opts: [["Skills that protect nature & build a sustainable future", 20], ["Painting every building green", 5], ["Buying more plastic", 0]] },
-{ q: "Which of these is a real Green Job?", opts: [["Solar & Wind Energy Engineer", 20], ["Coal Mine Expander", 0], ["Plastic Bag Printer", 0]] },
-{ q: "What do the 3Rs of sustainability stand for?", opts: [["Reduce, Reuse, Recycle", 20], ["Run, Rest, Repeat", 0], ["Read, Remember, Recite", 5]] },
-{ q: "How can students save energy in school?", opts: [["Switch off lights/fans & use natural daylight", 20], ["Leave AC on during break", 0], ["Keep projectors running all day", 0]] },
-{ q: "Which energy source is 100% renewable?", opts: [["Solar & Wind Power", 20], ["Petrol & Diesel", 0], ["Coal Power", 0]] }
+// 5-Question Hunter Exam
+const exam = [
+{ q: "What is the main goal of 'Green Skills' in Class 9?", opts: [["A) Using knowledge & tech to protect the environment and live sustainably", 20], ["B) Increasing factory smoke for faster production", 0], ["C) Using more single-use plastic products", 5]] },
+{ q: "Which of these is a 100% clean, renewable energy source?", opts: [["A) Solar & Wind Energy", 20], ["B) Coal & Petroleum", 0], ["C) Natural Gas", 5]] },
+{ q: "What do the 3Rs of Green Skills stand for?", opts: [["A) Reduce, Reuse, Recycle", 20], ["B) Run, Rest, Repeat", 0], ["C) Read, React, Record", 0]] },
+{ q: "How can students apply Green Skills in school daily?", opts: [["A) Switching off fans/lights when leaving & carrying steel bottles", 20], ["B) Leaving classroom lights on during lunch", 0], ["C) Throwing e-waste in regular bins", 0]] },
+{ q: "What is a 'Green Economy'?", opts: [["A) Economic growth that reduces carbon emissions & pollution", 20], ["B) Printing money on green paper", 0], ["C) Cutting forests to build malls", 0]] }
 ];
-let qIdx = 0, score = 0;
-function ans(pts) {
-score += pts;
-qIdx++;
-const box = document.getElementById('quiz-box');
-if (qIdx < quizData.length) {
-let h = <div style="color:var(--neon); font-family:'Orbitron'; margin-bottom:10px;">QUESTION ${qIdx+1} OF 5</div>;
-h += <h3 style="font-size:1.3rem; margin-bottom:15px;">${quizData[qIdx].q}</h3>;
-quizData[qIdx].opts.forEach(o => { h += <button class="opt-btn" onclick="ans(${o[1]})">${o[0]}</button>; });
+let idx = 0, total = 0;
+function nextQ(pts) {
+total += pts; idx++;
+const box = document.getElementById('quiz-body');
+if(idx < exam.length) {
+let h = <div style="color:var(--sys-blue); font-family:'Orbitron'; margin-bottom:8px;">EVALUATION ${idx+1} / 5</div>;
+h += <h2 style="margin-bottom:15px;">${exam[idx].q}</h2>;
+exam[idx].opts.forEach(o => { h += <button class="q-btn" onclick="nextQ(${o[1]})">${o[0]}</button>; });
 box.innerHTML = h;
 } else {
-let rank = "C-RANK ECO-ROOKIE 🌱";
-if (score >= 90) rank = "S-RANK ECO-HASHIRA 🔥 (GOD TIER!)";
-else if (score >= 60) rank = "A-RANK GREEN GUARDIAN ⚡";
+let rank = "C-RANK HUNTER";
+if(total >= 90) rank = "S-RANK SHADOW MONARCH OF EARTH 🔥";
+else if(total >= 60) rank = "A-RANK ECO-GUARDIAN ⚡";
 box.innerHTML = `
-HUNTER ASSESSMENT COMPLETE!
+[EVALUATION COMPLETE]
 ${rank}
-FINAL ECO-POWER: ${score} / 100 XP
-CHALLENGE NEXT CLASSMATE ↻
+TOTAL ECO-MANA SCORE: ${total} / 100
+[RE-EVALUATE NEXT HUNTER]
 `;
 }
 }
-function resetQ() {
-qIdx = 0; score = 0;
-ans(0);
-}
-
-
+function restartExam() { idx = -1; total = 0; nextQ(0); }
