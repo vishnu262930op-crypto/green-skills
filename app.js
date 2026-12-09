@@ -179,19 +179,21 @@ let bgmEnabled = true;
 let stepIndex = 0;
 
 const bgmTracks = {
-  hub:   { tempo: 260, wave: "sine",     notes: [261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6] },
-  boss1: { tempo: 155, wave: "sawtooth", notes: [146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8] },
-  boss2: { tempo: 175, wave: "square",   notes: [110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0]  },
-  boss3: { tempo: 135, wave: "sawtooth", notes: [164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0] }
+  hub:   { tempo: 260, wave: "sine",     notes: new Array(261.6, 329.6, 392.0, 493.9, 523.3, 493.9, 392.0, 329.6) },
+  boss1: { tempo: 155, wave: "sawtooth", notes: new Array(146.8, 146.8, 174.6, 146.8, 220.0, 196.0, 174.6, 164.8) },
+  boss2: { tempo: 175, wave: "square",   notes: new Array(110.0, 110.0, 130.8, 103.8, 110.0, 146.8, 130.8, 98.0)  },
+  boss3: { tempo: 135, wave: "sawtooth", notes: new Array(164.8, 246.9, 196.0, 246.9, 261.6, 246.9, 196.0, 185.0) }
 };
 
 function initAudio() {
   try {
     if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
     }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
   } catch (e) {}
 }
 
@@ -203,6 +205,7 @@ function playBgm(trackName) {
 
   const track = bgmTracks[trackName] || bgmTracks.hub;
   stepIndex = 0;
+
   bgmTimer = setInterval(() => {
     if (!bgmEnabled || !audioCtx) return;
     try {
@@ -223,19 +226,32 @@ function playBgm(trackName) {
 }
 
 function stopBgm() {
-  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
 }
 
+function toggleAudio() {
+  bgmEnabled = !bgmEnabled;
+  document.getElementById("bgmToggle").textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+  if (bgmEnabled) {
+const inBattle = document.body.classList.contains("in-battle");
+playBgm(inBattle ? chapters[currentChapter].bgmMode : "hub");
+} else {
+stopBgm();
+}
+}
 function playSfx(type) {
-  if (!bgmEnabled) return;
-  initAudio();
-  if (!audioCtx) return;
-  try {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const now = audioCtx.currentTime;
-    if (type === "hit") {
-      osc.type = "sawtooth";
+if (!bgmEnabled) return;
+initAudio();
+if (!audioCtx) return;
+try {
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+const now = audioCtx.currentTime;
+if (type === "hit") {
+osc.type = "sawtooth";
 osc.frequency.setValueAtTime(520, now);
 osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
 gain.gain.setValueAtTime(0.16, now);
@@ -261,48 +277,14 @@ osc.start(now);
 osc.stop(now + 0.65);
 } catch (e) {}
 }
-function ensureTheoryScreen() {
-let screen = document.getElementById("theoryScreen");
-if (screen) return screen;
-const sysWin = document.getElementById("sysWindow");
-screen = document.createElement("section");
-screen.id = "theoryScreen";
-screen.className = "screen";
-screen.innerHTML = [
-'',
-'  < HUB',
-'  [ CHAPTER I // SLIDE 1 OF 4 ]',
-'',
-'',
-'  CONCEPT INTEL',
-'  Loading...',
-'  ',
-'  ',
-'    PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):',
-'    ',
-'  ',
-'',
-'',
-'  < PREV SLIDE',
-'  ',
-'  NEXT SLIDE >',
-''
-].join("");
-sysWin.appendChild(screen);
-document.getElementById("dynHubBtn").addEventListener("click", returnHub);
-document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
-document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
-return screen;
-}
 function hideAllScreens() {
-document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
 }
 function openBriefing(chapIdx) {
 currentChapter = chapIdx;
 currentSlide = 0;
 playBgm("hub");
 document.body.classList.remove("in-battle");
-ensureTheoryScreen();
 hideAllScreens();
 document.getElementById("theoryScreen").classList.add("active");
 renderSlide();
@@ -317,7 +299,7 @@ document.getElementById("slideTitle").textContent = slide.title;
 document.getElementById("speakerScript").textContent = "${slide.script}";
 const ul = document.getElementById("slideBullets");
 ul.innerHTML = "";
-slide.bullets.forEach(text => {
+slide.bullets.forEach((text) => {
 const li = document.createElement("li");
 li.textContent = text;
 ul.appendChild(li);
@@ -342,14 +324,13 @@ nextBtn.classList.remove("fight-btn");
 function changeSlide(dir) {
 const total = chapters[currentChapter].slides.length;
 if (currentSlide + dir >= total) {
-startBattle(currentChapter);
+startBattle();
 return;
 }
 currentSlide = Math.max(0, currentSlide + dir);
 renderSlide();
 }
-function startBattle(chapIdx) {
-if (typeof chapIdx === "number") currentChapter = chapIdx;
+function startBattle() {
 qIndex = 0;
 bossHp = 100;
 const data = chapters[currentChapter];
@@ -414,27 +395,30 @@ playerLvl++;
 document.getElementById("playerLvl").textContent = playerLvl;
 document.getElementById("heroXpBar").style.width = ${Math.min(100, playerLvl * 33)}%;
 const slot = document.getElementById(slot${currentChapter});
-if (slot) {
 slot.classList.remove("locked");
 slot.querySelector("span").textContent = "CLEARED";
-}
 const hasNextChapter = currentChapter + 1 < chapters.length;
 const grid = document.getElementById("optionsGrid");
 document.getElementById("combatLog").style.color = "#00f0ff";
-grid.innerHTML = "";
-const btn = document.createElement("button");
-btn.type = "button";
-btn.className = "sys-btn";
 if (hasNextChapter) {
 document.getElementById("combatLog").textContent = BOSS DEFEATED! Badge ${currentChapter + 1} unlocked! Proceed to Chapter ${currentChapter + 2} Slides!;
-btn.textContent = [ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES >> ];
-btn.addEventListener("click", () => openBriefing(currentChapter + 1));
+const nextChapBtn = document.createElement("button");
+nextChapBtn.type = "button";
+nextChapBtn.className = "sys-btn";
+nextChapBtn.textContent = [ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES >> ];
+nextChapBtn.addEventListener("click", () => openBriefing(currentChapter + 1));
+grid.innerHTML = "";
+grid.appendChild(nextChapBtn);
 } else {
 document.getElementById("combatLog").textContent = "ALL 3 CALAMITY BOSSES DEFEATED! Biosphere Saved — View your 3 Victory Badges!";
-btn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
-btn.addEventListener("click", returnHub);
+const hubBtn = document.createElement("button");
+hubBtn.type = "button";
+hubBtn.className = "sys-btn";
+hubBtn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
+hubBtn.addEventListener("click", returnHub);
+grid.innerHTML = "";
+grid.appendChild(hubBtn);
 }
-grid.appendChild(btn);
 }
 function returnHub() {
 playBgm("hub");
@@ -447,16 +431,17 @@ document.getElementById("bossHpBar").style.width = ${bossHp}%;
 document.getElementById("bossHpText").textContent = ${bossHp}%;
 document.getElementById("heroHpBar").style.width = ${heroHp}%;
 }
-// Re-wire original Hub buttons so clicking any chapter opens its 3-4 slide briefing first
 document.addEventListener("DOMContentLoaded", () => {
-document.querySelectorAll(".quest-card").forEach((card, idx) => {
-const btn = card.querySelector("button");
-if (btn) {
-btn.removeAttribute("onclick");
-btn.textContent = [ START CHAPTER ${idx + 1} SLIDES ];
-btn.addEventListener("click", () => openBriefing(idx));
-}
+document.getElementById("bgmToggle").addEventListener("click", toggleAudio);
+document.getElementById("megaStartBtn").addEventListener("click", () => openBriefing(0));
+document.getElementById("theoryHubBtn").addEventListener("click", returnHub);
+document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
+document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
+document.getElementById("reviewSlidesBtn").addEventListener("click", () => openBriefing(currentChapter));
+document.querySelectorAll(".jump-btn").forEach((btn) => {
+btn.addEventListener("click", () => {
+const chap = parseInt(btn.getAttribute("data-chap"), 10);
+openBriefing(chap);
 });
 });
-window.startBattle = openBriefing;
-window.returnHub = returnHub;
+});
