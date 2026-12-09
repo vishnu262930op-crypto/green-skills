@@ -186,13 +186,13 @@ const bgmTracks = {
 };
 
 function initAudio() {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) audioCtx = new AudioContextClass();
-  }
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
 }
 
 function playBgm(trackName) {
@@ -203,54 +203,39 @@ function playBgm(trackName) {
 
   const track = bgmTracks[trackName] || bgmTracks.hub;
   stepIndex = 0;
-
   bgmTimer = setInterval(() => {
     if (!bgmEnabled || !audioCtx) return;
-    const freq = track.notes[stepIndex % track.notes.length];
-    stepIndex++;
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = track.wave;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-    gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (track.tempo / 1000) * 0.9);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + (track.tempo / 1000) * 0.9);
+    try {
+      const freq = track.notes[stepIndex % track.notes.length];
+      stepIndex++;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = track.wave;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (track.tempo / 1000) * 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (track.tempo / 1000) * 0.9);
+    } catch (e) {}
   }, track.tempo);
 }
 
 function stopBgm() {
-  if (bgmTimer) {
-    clearInterval(bgmTimer);
-    bgmTimer = null;
-  }
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
 }
 
-function toggleAudio() {
-  bgmEnabled = !bgmEnabled;
-  const btn = document.getElementById("bgmToggle");
-  btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
-  if (bgmEnabled) {
-    const inBattle = document.body.classList.contains("in-battle");
-playBgm(inBattle ? chapters[currentChapter].bgmMode : "hub");
-} else {
-stopBgm();
-}
-}
 function playSfx(type) {
-if (!bgmEnabled) return;
-initAudio();
-if (!audioCtx) return;
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-const now = audioCtx.currentTime;
-if (type === "hit") {
-osc.type = "sawtooth";
+  if (!bgmEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    if (type === "hit") {
+      osc.type = "sawtooth";
 osc.frequency.setValueAtTime(520, now);
 osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
 gain.gain.setValueAtTime(0.16, now);
@@ -274,15 +259,50 @@ osc.connect(gain);
 gain.connect(audioCtx.destination);
 osc.start(now);
 osc.stop(now + 0.65);
+} catch (e) {}
+}
+function ensureTheoryScreen() {
+let screen = document.getElementById("theoryScreen");
+if (screen) return screen;
+const sysWin = document.getElementById("sysWindow");
+screen = document.createElement("section");
+screen.id = "theoryScreen";
+screen.className = "screen";
+screen.innerHTML = [
+'',
+'  < HUB',
+'  [ CHAPTER I // SLIDE 1 OF 4 ]',
+'',
+'',
+'  CONCEPT INTEL',
+'  Loading...',
+'  ',
+'  ',
+'    PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):',
+'    ',
+'  ',
+'',
+'',
+'  < PREV SLIDE',
+'  ',
+'  NEXT SLIDE >',
+''
+].join("");
+sysWin.appendChild(screen);
+document.getElementById("dynHubBtn").addEventListener("click", returnHub);
+document.getElementById("prevSlideBtn").addEventListener("click", () => changeSlide(-1));
+document.getElementById("nextSlideBtn").addEventListener("click", () => changeSlide(1));
+return screen;
 }
 function hideAllScreens() {
-document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
 }
 function openBriefing(chapIdx) {
 currentChapter = chapIdx;
 currentSlide = 0;
 playBgm("hub");
 document.body.classList.remove("in-battle");
+ensureTheoryScreen();
 hideAllScreens();
 document.getElementById("theoryScreen").classList.add("active");
 renderSlide();
@@ -297,7 +317,7 @@ document.getElementById("slideTitle").textContent = slide.title;
 document.getElementById("speakerScript").textContent = "${slide.script}";
 const ul = document.getElementById("slideBullets");
 ul.innerHTML = "";
-slide.bullets.forEach((text) => {
+slide.bullets.forEach(text => {
 const li = document.createElement("li");
 li.textContent = text;
 ul.appendChild(li);
@@ -322,13 +342,14 @@ nextBtn.classList.remove("fight-btn");
 function changeSlide(dir) {
 const total = chapters[currentChapter].slides.length;
 if (currentSlide + dir >= total) {
-startBattle();
+startBattle(currentChapter);
 return;
 }
 currentSlide = Math.max(0, currentSlide + dir);
 renderSlide();
 }
-function startBattle() {
+function startBattle(chapIdx) {
+if (typeof chapIdx === "number") currentChapter = chapIdx;
 qIndex = 0;
 bossHp = 100;
 const data = chapters[currentChapter];
@@ -393,18 +414,27 @@ playerLvl++;
 document.getElementById("playerLvl").textContent = playerLvl;
 document.getElementById("heroXpBar").style.width = ${Math.min(100, playerLvl * 33)}%;
 const slot = document.getElementById(slot${currentChapter});
+if (slot) {
 slot.classList.remove("locked");
 slot.querySelector("span").textContent = "CLEARED";
+}
 const hasNextChapter = currentChapter + 1 < chapters.length;
 const grid = document.getElementById("optionsGrid");
 document.getElementById("combatLog").style.color = "#00f0ff";
+grid.innerHTML = "";
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "sys-btn";
 if (hasNextChapter) {
 document.getElementById("combatLog").textContent = BOSS DEFEATED! Badge ${currentChapter + 1} unlocked! Proceed to Chapter ${currentChapter + 2} Slides!;
-grid.innerHTML = <button type="button" class="sys-btn" onclick="openBriefing(${currentChapter + 1})">[ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES &gt;&gt; ]</button>;
+btn.textContent = [ PROCEED TO CHAPTER ${currentChapter + 2} SLIDES >> ];
+btn.addEventListener("click", () => openBriefing(currentChapter + 1));
 } else {
 document.getElementById("combatLog").textContent = "ALL 3 CALAMITY BOSSES DEFEATED! Biosphere Saved — View your 3 Victory Badges!";
-grid.innerHTML = <button type="button" class="sys-btn" onclick="returnHub()">[ VIEW ALL UNLOCKED BADGES ]</button>;
+btn.textContent = "[ VIEW ALL UNLOCKED BADGES ]";
+btn.addEventListener("click", returnHub);
 }
+grid.appendChild(btn);
 }
 function returnHub() {
 playBgm("hub");
@@ -417,9 +447,16 @@ document.getElementById("bossHpBar").style.width = ${bossHp}%;
 document.getElementById("bossHpText").textContent = ${bossHp}%;
 document.getElementById("heroHpBar").style.width = ${heroHp}%;
 }
-// Expose functions globally for inline onclick attributes
-window.openBriefing = openBriefing;
-window.changeSlide = changeSlide;
-window.startBattle = startBattle;
+// Re-wire original Hub buttons so clicking any chapter opens its 3-4 slide briefing first
+document.addEventListener("DOMContentLoaded", () => {
+document.querySelectorAll(".quest-card").forEach((card, idx) => {
+const btn = card.querySelector("button");
+if (btn) {
+btn.removeAttribute("onclick");
+btn.textContent = [ START CHAPTER ${idx + 1} SLIDES ];
+btn.addEventListener("click", () => openBriefing(idx));
+}
+});
+});
+window.startBattle = openBriefing;
 window.returnHub = returnHub;
-window.toggleAudio = toggleAudio;
