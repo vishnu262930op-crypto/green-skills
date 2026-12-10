@@ -3,7 +3,7 @@
    ========================================================= */
 
 const studentNames = [
-  "Akshit", "Danistan", "Durjay", "Goutham", "Gurudharani", "Hanshika",
+  "Akshith", "Danistan", "Durjay", "Goutham", "Gurudharani", "Hanshika",
   "saai sundar", "Mukesh shakti", "Naghul varshan", "sanjeev", "prajna", "uthrashree",
   "vedhika", "kavya", "kaviyazhilini", "sanjushree", "rakshita", "Dhanvanthrika",
   "Theja", "Yugadhithiyan", "Harishpandian", "lakshan Dev", "Vigneshwaren", "sarvesh"
