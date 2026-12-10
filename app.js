@@ -603,7 +603,7 @@ function openAct(chapIdx, showMovie) {
   } else {
     enterSlides();
   }
-}S
+}
 function setBossPhaseImage() {
   const data = chapters[currentChapter];
   const bossImg = document.getElementById("bossImg");
