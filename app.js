@@ -660,9 +660,7 @@ function updateBattleUI() {
   document.getElementById("phaseTitleText").textContent = phaseObj ? phaseObj.title : "PHASE " + (currentPhase + 1);
   document.getElementById("bossHpText").textContent = Math.max(0, Math.round(bossHp)) + "%";
   document.getElementById("bossHpBar").style.width = Math.max(0, bossHp) + "%";
-   setBossPhaseImage();
-
-   
+   setBossPhaseImage(); 
 ;
 
   const heroFighter = document.getElementById("heroFighter");
