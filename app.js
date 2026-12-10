@@ -505,7 +505,7 @@ function renderSlide() {
 const data = chapters[currentChapter];
 const slide = data.slides[currentSlide];
 if (!slide) return;
-document.getElementById("theoryTag").textContent = [ ${data.name} // SLIDE ${currentSlide + 1} OF ${data.slides.length} ];
+document.getElementById("theoryTag").textContent = `[ ${data.name} // SLIDE ${currentSlide + 1} OF ${data.slides.length} ]`;
 document.getElementById("slideSubtitle").textContent = slide.badge;
 document.getElementById("slideTitle").textContent = slide.title;
 document.getElementById("speakerScript").textContent = slide.script;
