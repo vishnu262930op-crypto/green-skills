@@ -656,6 +656,9 @@ function updateBattleUI() {
       heroFighter.src = "hero.png";
     };
     heroFighter.src = customImg;
+    heroFighter.style.width = "190px";
+    heroFighter.style.height = "190px";
+    heroFighter.style.objectFit = "cover";
   }
   const fighterLabel = document.querySelector(".fighter-label");
   if (fighterLabel) fighterLabel.textContent = studentName;
@@ -663,6 +666,7 @@ function updateBattleUI() {
   document.getElementById("studentCallout").textContent = "⚔️ ACTIVE STRIKER #" + activeStriker + ": " + studentName + " — STEP UP TO ATTACK!";
   document.getElementById("rosterCount").textContent = "STRIKER " + activeStriker + " / 24";
 }
+
 
 function loadQuestion() {
   const data = chapters[currentChapter];
