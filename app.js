@@ -621,8 +621,6 @@ function setBossPhaseImage() {
   bossImg.className = "boss-sprite phase-" + phaseNum;
 }
 
-
-
 function startBattle() {
   currentPhase = 0;
   qIndex = 0;
