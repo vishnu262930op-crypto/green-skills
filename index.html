@@ -3,85 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SYSTEM // PROJECT NEO-TERRA</title>
+  <title>PROJECT NEO-TERRA // 16-PHASE ANIME BOSS RAID</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://googleapis.com" rel="stylesheet">
 </head>
 <body>
   <div class="bg-layer" id="bgLayer"></div>
   <div class="scanlines"></div>
+  <div class="screen-flash" id="screenFlash"></div>
 
+  <!-- Cinematic Movie Cutscene Overlay -->
+  <div class="cutscene-modal" id="cutsceneModal">
+    <div class="letterbox top"></div>
+    <div class="cutscene-content">
+      <div class="scene-tag" id="sceneTag">[ ACT I // MOVIE SCENE ]</div>
+      <h2 class="scene-title" id="sceneTitle">THE SKY TURNS BLACK</h2>
+      <p class="scene-dialogue" id="sceneDialogue">Loading story transmission...</p>
+      <button type="button" class="sys-btn mega-start" id="cutsceneContinueBtn">[ CONTINUE &gt;&gt; ]</button>
+    </div>
+    <div class="letterbox bottom"></div>
+  </div>
+
+  <!-- Top System HUD -->
   <header class="sys-header">
     <div class="sys-left">
-      <div class="sys-tag">[ SYSTEM: GREEN SKILLS AWAKENING ]</div>
+      <div class="sys-tag">[ SYSTEM: GRADE 9 RAID // 16 PHASES ]</div>
       <button type="button" class="sys-btn small" id="bgmToggle">🔊 BGM: ON</button>
     </div>
 
     <div class="player-hud">
       <img src="hero.png" alt="Eco-Guardian Hero" class="hero-avatar" />
       <div class="hud-stats">
-        <div class="hud-title">PLAYER: <span class="neon-cyan">ECO-GUARDIAN</span> <span class="lvl-pill">LVL <span id="playerLvl">1</span></span></div>
+        <div class="hud-title">SQUAD: <span class="neon-cyan">CLASS 9 HUNTERS</span> <span class="lvl-pill">LVL <span id="playerLvl">1</span></span></div>
         <div class="bar-wrap">
           <span>HP</span>
           <div class="bar-track"><div class="bar-fill hp-fill" id="heroHpBar" style="width: 100%;"></div></div>
         </div>
         <div class="bar-wrap">
           <span>XP</span>
-          <div class="bar-track"><div class="bar-fill xp-fill" id="heroXpBar" style="width: 10%;"></div></div>
+          <div class="bar-track"><div class="bar-fill xp-fill" id="heroXpBar" style="width: 5%;"></div></div>
         </div>
       </div>
     </div>
   </header>
 
+  <!-- Main Holographic Window -->
   <main class="sys-window" id="sysWindow">
     <div class="corner tl"></div><div class="corner tr"></div>
     <div class="corner bl"></div><div class="corner br"></div>
 
     <!-- Screen 1: Quest Hub -->
     <section id="hubScreen" class="screen active">
-      <h1 class="sys-heading">! DAILY QUEST: SAVE THE BIOSPHERE !</h1>
-      <p class="sys-sub">Complete each <strong>Green Skills Briefing</strong> to unlock combat spells and defeat the 3 Calamity Bosses.</p>
+      <h1 class="sys-heading">! S-RANK RAID: SAVE NEO-TERRA !</h1>
+      <p class="sys-sub">4 Calamity Bosses • 16 Total Phases • Every single one of the <strong>24 Students</strong> attacks each boss!</p>
 
       <div class="start-hero-box">
-        <button type="button" class="sys-btn mega-start" id="megaStartBtn">▶ START SEMINAR (CHAPTER I SLIDES)</button>
+        <button type="button" class="sys-btn mega-start" id="megaStartBtn">▶ LAUNCH MOVIE &amp; ACT I BRIEFING</button>
       </div>
 
       <div class="quest-grid">
         <div class="quest-card">
-          <div class="q-chap">CHAPTER I (4 SLIDES)</div>
+          <div class="q-chap">ACT I • 4 PHASES</div>
           <h3>RENEWABLE ENERGY</h3>
-          <p>Boss: <strong>Smog Hydra</strong></p>
-          <button type="button" class="sys-btn small jump-btn" data-chap="0">[ START CH. I SLIDES ]</button>
+          <p>Boss 1: <strong>Smog Hydra</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="0">[ ENTER ACT I ]</button>
         </div>
         <div class="quest-card">
-          <div class="q-chap">CHAPTER II (3 SLIDES)</div>
-          <h3>WASTE & CIRCULAR ECONOMY</h3>
-          <p>Boss: <strong>Toxic E-Waste Golem</strong></p>
-          <button type="button" class="sys-btn small jump-btn" data-chap="1">[ START CH. II SLIDES ]</button>
+          <div class="q-chap">ACT II • 4 PHASES</div>
+          <h3>WASTE &amp; CIRCULAR ECONOMY</h3>
+          <p>Boss 2: <strong>Toxic E-Waste Golem</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="1">[ ENTER ACT II ]</button>
         </div>
         <div class="quest-card">
-          <div class="q-chap">CHAPTER III (3 SLIDES)</div>
-          <h3>WATER & FOREST CONSERVATION</h3>
-          <p>Boss: <strong>Drought Leviathan</strong></p>
-          <button type="button" class="sys-btn small jump-btn" data-chap="2">[ START CH. III SLIDES ]</button>
+          <div class="q-chap">ACT III • 4 PHASES</div>
+          <h3>WATER &amp; FOREST CONSERVATION</h3>
+          <p>Boss 3: <strong>Drought Leviathan</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="2">[ ENTER ACT III ]</button>
+        </div>
+        <div class="quest-card">
+          <div class="q-chap">ACT IV • 4 PHASES</div>
+          <h3>SUSTAINABLE FUTURE &amp; CLIMATE</h3>
+          <p>Boss 4: <strong>Void Meltdown Titan</strong></p>
+          <button type="button" class="sys-btn small jump-btn" data-chap="3">[ ENTER ACT IV ]</button>
         </div>
       </div>
 
+      <!-- 4 Chapter Victory Badges -->
       <div class="badge-rack">
-        <div class="rack-title">[ UNLOCKED VICTORY BADGES ]</div>
+        <div class="rack-title">[ UNLOCKED S-RANK VICTORY BADGES ]</div>
         <div class="badges">
           <div class="badge-slot locked" id="slot0"><img src="badge1.png" alt="Smog Hydra Badge" /><span>LOCKED</span></div>
           <div class="badge-slot locked" id="slot1"><img src="badge2.png" alt="Toxic Golem Badge" /><span>LOCKED</span></div>
           <div class="badge-slot locked" id="slot2"><img src="badge3.png" alt="Leviathan Badge" /><span>LOCKED</span></div>
+          <div class="badge-slot locked" id="slot3"><img src="badge4.png" alt="Void Titan Badge" /><span>LOCKED</span></div>
         </div>
       </div>
     </section>
 
-    <!-- Screen 2: Multi-Slide Theory Briefing -->
+    <!-- Screen 2: Theory Briefing Slides -->
     <section id="theoryScreen" class="screen">
       <div class="battle-top">
         <button type="button" class="sys-btn small" id="theoryHubBtn">&lt; HUB</button>
-        <div class="sys-tag" id="theoryTag">[ CHAPTER I // SLIDE 1 OF 4 ]</div>
+        <div class="sys-tag" id="theoryTag">[ ACT I // SLIDE 1 OF 4 ]</div>
       </div>
 
       <div class="slide-stage">
@@ -90,7 +113,7 @@
         <ul class="slide-bullets" id="slideBullets"></ul>
 
         <div class="script-box">
-          <div class="script-label">🎙️ PRESENTER SPEAKING SCRIPT (READ ALOUD TO CLASS):</div>
+          <div class="script-label">🎙️ PRESENTER STORY &amp; SPEAKING SCRIPT:</div>
           <p id="speakerScript">Loading speaking script...</p>
         </div>
       </div>
@@ -102,26 +125,49 @@
       </div>
     </section>
 
-    <!-- Screen 3: Boss Arena -->
+    <!-- Screen 3: Real-Time Hero vs Boss Arena -->
     <section id="battleScreen" class="screen">
       <div class="battle-top">
-        <button type="button" class="sys-btn small" id="reviewSlidesBtn">&lt; REVIEW SLIDES</button>
-        <div class="boss-title" id="bossName">[BOSS] SMOG HYDRA</div>
+        <button type="button" class="sys-btn small" id="reviewSlidesBtn">&lt; SLIDES</button>
+        <div class="phase-pill" id="phaseIndicator">PHASE 1 / 4 (OVERALL 1 / 16)</div>
+        <div class="boss-title" id="bossName">[BOSS 1] SMOG HYDRA</div>
       </div>
 
-      <div class="arena-stage">
-        <img src="boss1.png" alt="Boss Sprite" id="bossImg" class="boss-sprite" />
-        <div class="boss-hp-box">
-          <div class="boss-hp-label">BOSS HP: <span id="bossHpText">100%</span></div>
-          <div class="bar-track boss-track"><div class="bar-fill boss-fill" id="bossHpBar" style="width: 100%;"></div></div>
+      <!-- Active Student Callout Banner -->
+      <div class="student-banner" id="studentBanner">
+        <span class="pulse-dot"></span>
+        <span id="studentCallout">⚔️ ACTIVE STRIKER: STUDENT #1 — STEP UP TO ATTACK!</span>
+        <span class="roster-count" id="rosterCount">STRIKER 1 / 24</span>
+      </div>
+
+      <!-- Live Combat Stage with Hero & Boss -->
+      <div class="realtime-stage" id="realtimeStage">
+        <div class="combatant hero-side">
+          <img src="hero.png" alt="Eco-Guardian Hero" id="heroFighter" class="hero-fighter" />
+          <div class="fighter-label">ECO-GUARDIAN</div>
+        </div>
+
+        <div class="slash-fx" id="slashFx"></div>
+        <div class="dmg-popup" id="dmgPopup">-17% CRITICAL!</div>
+
+        <div class="combatant boss-side">
+          <img src="boss1.png" alt="Boss Sprite" id="bossImg" class="boss-sprite phase-1" />
+          <div class="boss-hp-box">
+            <div class="boss-hp-label"><span id="phaseTitleText">PHASE 1: SMOG AWAKENING</span> — <span id="bossHpText">100%</span></div>
+            <div class="bar-track boss-track"><div class="bar-fill boss-fill" id="bossHpBar" style="width: 100%;"></div></div>
+          </div>
         </div>
       </div>
 
+      <!-- Question & Attack Panel -->
       <div class="combat-panel">
-        <div class="combat-log" id="combatLog">A Calamity Boss blocks your path! Answer correctly to strike!</div>
+        <div class="combat-log" id="combatLog">A Calamity Boss blocks your path! Answer correctly to unleash a real-time slash!</div>
         <div class="question-box" id="questionText">Loading question...</div>
         <div class="options-grid" id="optionsGrid"></div>
       </div>
+
+      <!-- 24-Student Turn Tracker Grid -->
+      <div class="roster-bar" id="rosterBar"></div>
     </section>
   </main>
 
