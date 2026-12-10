@@ -656,17 +656,24 @@ function updateBattleUI() {
       heroFighter.src = "hero.png";
     };
     heroFighter.src = customImg;
-    heroFighter.style.width = "190px";
-    heroFighter.style.height = "190px";
+    heroFighter.style.width = "260px";
+    heroFighter.style.height = "260px";
+    heroFighter.style.maxWidth = "none";
+    heroFighter.style.maxHeight = "none";
     heroFighter.style.objectFit = "cover";
+    heroFighter.style.borderRadius = "16px";
+    heroFighter.style.border = "3px solid #00f5d4";
+    heroFighter.style.boxShadow = "0 0 28px rgba(0, 245, 212, 0.55)";
   }
   const fighterLabel = document.querySelector(".fighter-label");
-  if (fighterLabel) fighterLabel.textContent = studentName;
+  if (fighterLabel) {
+    fighterLabel.textContent = studentName;
+    fighterLabel.style.fontSize = "1.2rem";
+  }
 
   document.getElementById("studentCallout").textContent = "⚔️ ACTIVE STRIKER #" + activeStriker + ": " + studentName + " — STEP UP TO ATTACK!";
   document.getElementById("rosterCount").textContent = "STRIKER " + activeStriker + " / 24";
 }
-
 
 function loadQuestion() {
   const data = chapters[currentChapter];
