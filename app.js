@@ -614,111 +614,274 @@ renderSlide();
 /* =========================================================
 4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
 ========================================================= */
+/* =========================================================
+   4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
+   ========================================================= */
+let activeStriker = 1;
+let completedActs = [false, false, false, false];
+let heroHp = 100;
+let heroXp = 5;
+
+function playCutscene(chapIdx, onDone) {
+  const data = chapters[chapIdx];
+  const modal = document.getElementById("cutsceneModal");
+  const continueBtn = document.getElementById("cutsceneContinueBtn");
+
+  if (!modal || !data) {
+    if (onDone) onDone();
+    return;
+  }
+
+  document.getElementById("sceneTag").textContent = data.sceneTag || `[ ACT ${chapIdx + 1} // MOVIE SCENE ]`;
+  document.getElementById("sceneTitle").textContent = data.sceneTitle || data.title;
+  document.getElementById("sceneDialogue").textContent = data.sceneDialogue || "A new environmental threat emerges! Prepare for briefing.";
+
+  modal.classList.add("active");
+  modal.style.display = "flex";
+
+  continueBtn.onclick = () => {
+    modal.classList.remove("active");
+    modal.style.display = "none";
+    if (onDone) onDone();
+  };
+}
+
+function openAct(chapIdx, showMovie = false) {
+  currentChapter = chapIdx;
+  currentSlide = 0;
+  if (typeof playBgm === "function") playBgm(chapters[chapIdx].bgmMode || "briefing");
+
+  const enterSlides = () => {
+    hideAllScreens();
+    document.getElementById("theoryScreen").classList.add("active");
+    if (typeof renderSlide === "function") renderSlide();
+  };
+
+  if (showMovie) {
+    playCutscene(chapIdx, enterSlides);
+  } else {
+    enterSlides();
+  }
+}
+
 function startBattle() {
   currentPhase = 0;
   qIndex = 0;
   bossHp = 100;
+  activeStriker = 1;
+
   const data = chapters[currentChapter];
-  if (typeof playBgm === "function") playBgm(data.bgmMode);
+  if (typeof playBgm === "function") playBgm(data.bgmMode || "battle");
+
   document.body.classList.add("in-battle");
   hideAllScreens();
   document.getElementById("battleScreen").classList.add("active");
 
-  // Setup Boss UI
+  document.getElementById("bossName").textContent = `[BOSS ${currentChapter + 1}] ${(data.bossName || data.title).toUpperCase()}`;
   const bossImg = document.getElementById("bossImg");
-  if (bossImg && data.bossImg) bossImg.src = data.bossImg;
-  const bossName = document.getElementById("bossName");
-  if (bossName) bossName.textContent = data.bossName;
+  if (bossImg) {
+    bossImg.src = data.bossImg || `boss${currentChapter + 1}.png`;
+    bossImg.className = "boss-sprite phase-1";
+  }
 
+  buildRosterBar();
   updateBattleUI();
   loadQuestion();
 }
 
-function updateBattleUI() {
-  const hpBar = document.getElementById("bossHpBar");
-  const hpText = document.getElementById("bossHpText");
-  const phaseLabel = document.getElementById("phaseIndicator");
+function buildRosterBar() {
+  const bar = document.getElementById("rosterBar");
+  if (!bar) return;
+  bar.innerHTML = "";
+  for (let i = 1; i <= 24; i++) {
+    const chip = document.createElement("span");
+    chip.className = "roster-chip" + (i === activeStriker ? " active" : "");
+    chip.id = `strikerChip${i}`;
+    chip.textContent = `#${i}`;
+    bar.appendChild(chip);
+  }
+}
 
-  if (hpBar) hpBar.style.width = Math.max(0, bossHp) + "%";
-  if (hpText) hpText.textContent = `${Math.max(0, bossHp)}%`;
-  if (phaseLabel) phaseLabel.textContent = `PHASE ${currentPhase + 1} / 4`;
+function updateBattleUI() {
+  const overallPhase = currentChapter * 4 + currentPhase + 1;
+  document.getElementById("phaseIndicator").textContent = `PHASE ${currentPhase + 1} / 4 (OVERALL ${overallPhase} / 16)`;
+  document.getElementById("bossHpText").textContent = `${Math.max(0, Math.round(bossHp))}%`;
+  document.getElementById("bossHpBar").style.width = `${Math.max(0, bossHp)}%`;
+
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases ? data.phases[currentPhase] : null;
+  document.getElementById("phaseTitleText").textContent =
+    phaseObj?.phaseTitle || `PHASE ${currentPhase + 1}: CALAMITY SURGE`;
+
+  document.getElementById("studentCallout").textContent = `⚔️ ACTIVE STRIKER: STUDENT #${activeStriker} — STEP UP TO ATTACK!`;
+  document.getElementById("rosterCount").textContent = `STRIKER ${activeStriker} / 24`;
+
+  for (let i = 1; i <= 24; i++) {
+    const chip = document.getElementById(`strikerChip${i}`);
+    if (!chip) continue;
+    chip.classList.toggle("active", i === activeStriker);
+    chip.classList.toggle("done", i < activeStriker);
+  }
+}
+
+function getActQuestions() {
+  const data = chapters[currentChapter];
+  if (data.phases && Array.isArray(data.phases)) {
+    return data.phases.flatMap(p => p.questions || []);
+  }
+  return data.questions || [];
 }
 
 function loadQuestion() {
-  const data = chapters[currentChapter];
-  const questions = data.questions || data.phases[currentPhase]?.questions || [];
-  const q = questions[qIndex];
-
+  const allQuestions = getActQuestions();
+  const q = allQuestions[qIndex % allQuestions.length];
   if (!q) {
     finishAct();
     return;
   }
 
-  // Assign one of the 24 students
-  const studentNum = ((currentChapter * 6) + qIndex) % 24 + 1;
-  const studentTag = document.getElementById("studentTurn");
-  if (studentTag) studentTag.textContent = `STUDENT #${studentNum} ATTACKING`;
+  document.getElementById("questionText").textContent = q.q || q.question;
+  const grid = document.getElementById("optionsGrid");
+  grid.innerHTML = "";
 
-  const qText = document.getElementById("questionText");
-  if (qText) qText.textContent = q.q || q.question;
-
-  const optionsBox = document.getElementById("optionsContainer");
-  if (optionsBox) {
-    optionsBox.innerHTML = "";
-    (q.options || []).forEach((opt, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "option-btn";
-      btn.textContent = opt;
-      btn.onclick = () => checkAnswer(idx, q.answer, btn);
-      optionsBox.appendChild(btn);
-    });
-  }
+  (q.options || []).forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.textContent = opt;
+    btn.onclick = () => handleAttack(idx, q.answer, btn);
+    grid.appendChild(btn);
+  });
 }
 
-function checkAnswer(selected, correct, btnElement) {
-  const allBtns = document.querySelectorAll(".option-btn");
+function handleAttack(selectedIdx, correctVal, btnEl) {
+  const allBtns = document.querySelectorAll("#optionsGrid .option-btn");
   allBtns.forEach(b => (b.disabled = true));
 
-  const isCorrect = selected === correct || btnElement.textContent === correct;
+  const isCorrect = selectedIdx === correctVal || btnEl.textContent === correctVal;
+  const log = document.getElementById("combatLog");
 
   if (isCorrect) {
-    btnElement.classList.add("correct");
-    bossHp = Math.max(0, bossHp - 25);
-    if (bossHp <= 75 && currentPhase === 0) currentPhase = 1;
-    else if (bossHp <= 50 && currentPhase === 1) currentPhase = 2;
-    else if (bossHp <= 25 && currentPhase === 2) currentPhase = 3;
+    btnEl.classList.add("correct");
+    const dmg = activeStriker === 24 ? bossHp : Math.ceil(100 / 6);
+    bossHp = Math.max(0, bossHp - dmg);
+
+    // Visual slash & damage popup
+    const slash = document.getElementById("slashFx");
+    const popup = document.getElementById("dmgPopup");
+    if (slash) {
+      slash.classList.add("active");
+      setTimeout(() => slash.classList.remove("active"), 400);
+    }
+    if (popup) {
+      popup.textContent = `-${dmg}% CRITICAL!`;
+      popup.classList.add("show");
+      setTimeout(() => popup.classList.remove("show"), 700);
+    }
+
+    log.textContent = `💥 STUDENT #${activeStriker} landed a CRITICAL HIT for ${dmg}% damage!`;
+
+    // Advance phase every 6 students
+    const nextPhase = Math.min(3, Math.floor(activeStriker / 6));
+    if (nextPhase !== currentPhase) {
+      currentPhase = nextPhase;
+      const bossImg = document.getElementById("bossImg");
+      if (bossImg) bossImg.className = `boss-sprite phase-${currentPhase + 1}`;
+    }
+
+    // Update Hero XP
+    heroXp = Math.min(100, heroXp + 4);
+    document.getElementById("heroXpBar").style.width = `${heroXp}%`;
+    document.getElementById("playerLvl").textContent = Math.floor(heroXp / 25) + 1;
 
     updateBattleUI();
 
     setTimeout(() => {
-      if (bossHp <= 0) {
+      if (activeStriker >= 24 || bossHp <= 0) {
         finishAct();
       } else {
+        activeStriker++;
         qIndex++;
+        updateBattleUI();
         loadQuestion();
       }
-    }, 900);
+    }, 850);
   } else {
-    btnElement.classList.add("wrong");
+    btnEl.classList.add("wrong");
+    heroHp = Math.max(20, heroHp - 10);
+    document.getElementById("heroHpBar").style.width = `${heroHp}%`;
+    log.textContent = `⚠️ Counter-attack! Student #${activeStriker}, try again!`;
+
     setTimeout(() => {
       allBtns.forEach(b => {
         b.disabled = false;
         b.classList.remove("wrong");
       });
-    }, 700);
+    }, 650);
   }
 }
 
 function finishAct() {
+  completedActs[currentChapter] = true;
+  const slot = document.getElementById(`slot${currentChapter}`);
+  if (slot) {
+    slot.classList.remove("locked");
+    slot.classList.add("unlocked");
+    const label = slot.querySelector("span");
+    if (label) label.textContent = "CLEARED";
+  }
+
   document.body.classList.remove("in-battle");
   hideAllScreens();
-  const victoryScreen = document.getElementById("victoryScreen") || document.getElementById("hubScreen");
-  if (victoryScreen) victoryScreen.classList.add("active");
+  document.getElementById("hubScreen").classList.add("active");
 }
 
-function returnToHub() {
-  document.body.classList.remove("in-battle");
-  hideAllScreens();
-  const hub = document.getElementById("hubScreen");
-  if (hub) hub.classList.add("active");
-}
+/* =========================================================
+   WIRE UP ALL BUTTONS IN INDEX.HTML
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  const megaBtn = document.getElementById("megaStartBtn");
+  if (megaBtn) megaBtn.onclick = () => openAct(0, true);
+
+  document.querySelectorAll(".jump-btn").forEach(btn => {
+    btn.onclick = () => {
+      const chap = parseInt(btn.getAttribute("data-chap"), 10) || 0;
+      openAct(chap, true);
+    };
+  });
+
+  const prevBtn = document.getElementById("prevSlideBtn");
+  if (prevBtn) prevBtn.onclick = () => changeSlide(-1);
+
+  const nextBtn = document.getElementById("nextSlideBtn");
+  if (nextBtn) nextBtn.onclick = () => changeSlide(1);
+
+  const theoryHubBtn = document.getElementById("theoryHubBtn");
+  if (theoryHubBtn) {
+    theoryHubBtn.onclick = () => {
+      hideAllScreens();
+      document.getElementById("hubScreen").classList.add("active");
+    };
+  }
+
+  const reviewSlidesBtn = document.getElementById("reviewSlidesBtn");
+  if (reviewSlidesBtn) {
+    reviewSlidesBtn.onclick = () => {
+      document.body.classList.remove("in-battle");
+      hideAllScreens();
+      document.getElementById("theoryScreen").classList.add("active");
+    };
+  }
+
+  const bgmBtn = document.getElementById("bgmToggle");
+  if (bgmBtn) {
+    bgmBtn.onclick = () => {
+      if (typeof toggleBgm === "function") {
+        toggleBgm();
+      } else {
+        const isOn = bgmBtn.textContent.includes("ON");
+        bgmBtn.textContent = isOn ? "🔇 BGM: OFF" : "🔊 BGM: ON";
+      }
+    };
+  }
+});
