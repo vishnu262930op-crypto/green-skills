@@ -472,8 +472,8 @@ questions: [
 }
 ];
 /* =========================================================
-GLOBAL STATE & SCREEN / SLIDE / AUDIO CONTROLLERS
-========================================================= */
+   GLOBAL STATE & SCREEN / SLIDE / AUDIO CONTROLLERS
+   ========================================================= */
 let currentChapter = 0;
 let currentSlide = 0;
 let currentPhase = 0;
@@ -483,248 +483,303 @@ let activeStriker = 1;
 let completedActs = [false, false, false, false];
 let heroHp = 100;
 let heroXp = 5;
+
 let bgmEnabled = true;
 let audioCtx = null;
-let bgmTimer = null;
+
 function hideAllScreens() {
-document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".screen").forEach(function (s) {
+    s.classList.remove("active");
+  });
 }
+
 function playBgm(mode) {
-if (!bgmEnabled) return;
-try {
-if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-if (audioCtx.state === "suspended") audioCtx.resume();
-} catch (e) {}
+  if (!bgmEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
 }
+
 function toggleBgm() {
-bgmEnabled = !bgmEnabled;
-const btn = document.getElementById("bgmToggle");
-if (btn) btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+  bgmEnabled = !bgmEnabled;
+  const btn = document.getElementById("bgmToggle");
+  if (btn) btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
 }
+
 function renderSlide() {
-const data = chapters[currentChapter];
-const slide = data.slides[currentSlide];
-if (!slide) return;
-document.getElementById("theoryTag").textContent = `[ ${data.name} // SLIDE ${currentSlide + 1} OF ${data.slides.length} ]`;
-document.getElementById("slideSubtitle").textContent = slide.badge;
-document.getElementById("slideTitle").textContent = slide.title;
-document.getElementById("speakerScript").textContent = slide.script;
-const ul = document.getElementById("slideBullets");
-ul.innerHTML = "";
-slide.bullets.forEach(text => {
-const li = document.createElement("li");
-li.textContent = text;
-ul.appendChild(li);
-});
-const dots = document.getElementById("slideDots");
-if (dots) {
-dots.innerHTML = "";
-data.slides.forEach((_, idx) => {
-const dot = document.createElement("span");
-dot.className = "dot" + (idx === currentSlide ? " active" : "");
-dots.appendChild(dot);
-});
+  const data = chapters[currentChapter];
+  const slide = data.slides[currentSlide];
+  if (!slide) return;
+
+  document.getElementById("theoryTag").textContent = "[ " + data.name + " // SLIDE " + (currentSlide + 1) + " OF " + data.slides.length + " ]";
+  document.getElementById("slideSubtitle").textContent = slide.badge;
+  document.getElementById("slideTitle").textContent = slide.title;
+  document.getElementById("speakerScript").textContent = slide.script;
+
+  const ul = document.getElementById("slideBullets");
+  ul.innerHTML = "";
+  slide.bullets.forEach(function (text) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    ul.appendChild(li);
+  });
+
+  const dots = document.getElementById("slideDots");
+  if (dots) {
+    dots.innerHTML = "";
+    data.slides.forEach(function (_, idx) {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === currentSlide ? " active" : "");
+      dots.appendChild(dot);
+    });
+  }
+
+  const nextBtn = document.getElementById("nextSlideBtn");
+  if (nextBtn) {
+    nextBtn.textContent = currentSlide === data.slides.length - 1 ? "⚔️ START BOSS RAID >>" : "NEXT SLIDE >";
+  }
 }
-const nextBtn = document.getElementById("nextSlideBtn");
-if (nextBtn) {
-nextBtn.textContent = currentSlide === data.slides.length - 1 ? "⚔️ START BOSS RAID >>" : "NEXT SLIDE >";
-}
-}
+
 function changeSlide(dir) {
-const data = chapters[currentChapter];
-const next = currentSlide + dir;
-if (next < 0) return;
-if (next >= data.slides.length) {
-startBattle();
-} else {
-currentSlide = next;
-renderSlide();
+  const data = chapters[currentChapter];
+  const next = currentSlide + dir;
+  if (next < 0) return;
+  if (next >= data.slides.length) {
+    startBattle();
+  } else {
+    currentSlide = next;
+    renderSlide();
+  }
 }
-}
+
 /* =========================================================
-4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
-========================================================= */
+   4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
+   ========================================================= */
 function showMovieModal(tag, title, dialogue, btnLabel, onDone) {
-const modal = document.getElementById("cutsceneModal");
-const continueBtn = document.getElementById("cutsceneContinueBtn");
-if (!modal) {
-if (onDone) onDone();
-return;
+  const modal = document.getElementById("cutsceneModal");
+  const continueBtn = document.getElementById("cutsceneContinueBtn");
+
+  if (!modal) {
+    if (onDone) onDone();
+    return;
+  }
+
+  document.getElementById("sceneTag").textContent = tag;
+  document.getElementById("sceneTitle").textContent = title;
+  document.getElementById("sceneDialogue").textContent = dialogue;
+  if (continueBtn) continueBtn.textContent = btnLabel || "[ CONTINUE >> ]";
+
+  modal.classList.add("active");
+  modal.style.display = "flex";
+
+  continueBtn.onclick = function () {
+    modal.classList.remove("active");
+    modal.style.display = "none";
+    if (onDone) onDone();
+  };
 }
-document.getElementById("sceneTag").textContent = tag;
-document.getElementById("sceneTitle").textContent = title;
-document.getElementById("sceneDialogue").textContent = dialogue;
-if (continueBtn) continueBtn.textContent = btnLabel || "[ CONTINUE >> ]";
-modal.classList.add("active");
-modal.style.display = "flex";
-continueBtn.onclick = () => {
-modal.classList.remove("active");
-modal.style.display = "none";
-if (onDone) onDone();
-};
+
+function openAct(chapIdx, showMovie) {
+  currentChapter = chapIdx;
+  currentSlide = 0;
+  const data = chapters[chapIdx];
+  playBgm(data.bgmMode || "briefing");
+
+  const enterSlides = function () {
+    hideAllScreens();
+    document.getElementById("theoryScreen").classList.add("active");
+    renderSlide();
+  };
+
+  if (showMovie && data.introCutscene) {
+    showMovieModal(
+      data.introCutscene.tag,
+      data.introCutscene.title,
+      data.introCutscene.dialogue,
+      "[ ENTER BRIEFING >> ]",
+      enterSlides
+    );
+  } else {
+    enterSlides();
+  }
 }
-function openAct(chapIdx, showMovie = false) {
-currentChapter = chapIdx;
-currentSlide = 0;
-const data = chapters[chapIdx];
-playBgm(data.bgmMode || "briefing");
-const enterSlides = () => {
-hideAllScreens();
-document.getElementById("theoryScreen").classList.add("active");
-renderSlide();
-};
-if (showMovie && data.introCutscene) {
-showMovieModal(
-data.introCutscene.tag,
-data.introCutscene.title,
-data.introCutscene.dialogue,
-"[ ENTER BRIEFING >> ]",
-enterSlides
-);
-} else {
-enterSlides();
-}
-}
+
 function startBattle() {
-currentPhase = 0;
-qIndex = 0;
-bossHp = 100;
-activeStriker = 1;
-const data = chapters[currentChapter];
-playBgm(data.bgmMode || "boss1");
-document.body.classList.add("in-battle");
-hideAllScreens();
-document.getElementById("battleScreen").classList.add("active");
-document.getElementById("bossName").textContent = data.boss || [BOSS ${currentChapter + 1}/4];
-const bossImg = document.getElementById("bossImg");
-if (bossImg) {
-bossImg.src = data.img || boss${currentChapter + 1}.png;
-bossImg.className = "boss-sprite phase-1";
+  currentPhase = 0;
+  qIndex = 0;
+  bossHp = 100;
+  activeStriker = 1;
+
+  const data = chapters[currentChapter];
+  playBgm(data.bgmMode || "boss1");
+
+  document.body.classList.add("in-battle");
+  hideAllScreens();
+  document.getElementById("battleScreen").classList.add("active");
+
+  document.getElementById("bossName").textContent = data.boss || "[BOSS " + (currentChapter + 1) + "/4]";
+  const bossImg = document.getElementById("bossImg");
+  if (bossImg) {
+    bossImg.src = data.img || "boss" + (currentChapter + 1) + ".png";
+    bossImg.className = "boss-sprite phase-1";
+  }
+
+  const bar = document.getElementById("rosterBar");
+  if (bar) {
+    bar.innerHTML = "";
+    bar.style.display = "none";
+  }
+
+  updateBattleUI();
+  loadQuestion();
 }
-buildRosterBar();
-updateBattleUI();
-loadQuestion();
-}
-function buildRosterBar() {
-const bar = document.getElementById("rosterBar");
-if (bar) {
-bar.innerHTML = "";
-bar.style.display = "none";
-}
-}
+
 function updateBattleUI() {
-const data = chapters[currentChapter];
-const phaseObj = data.phases[currentPhase];
-const overallPhase = currentChapter * 4 + currentPhase + 1;
-const studentName = studentNames[activeStriker - 1]
-? studentNames[activeStriker - 1].toUpperCase()
-: STUDENT #${activeStriker};
-document.getElementById("phaseIndicator").textContent = PHASE ${currentPhase + 1} / 4 (OVERALL ${overallPhase} / 16);
-document.getElementById("bossName").textContent = data.boss || [BOSS ${currentChapter + 1}/4];
-document.getElementById("phaseTitleText").textContent = phaseObj ? phaseObj.title : PHASE ${currentPhase + 1};
-document.getElementById("bossHpText").textContent = ${Math.max(0, Math.round(bossHp))}%;
-document.getElementById("bossHpBar").style.width = ${Math.max(0, bossHp)}%;
-// Update Hero Picture & Name for Active Student
-const heroFighter = document.getElementById("heroFighter");
-if (heroFighter) {
-const customImg = studentAvatars[activeStriker - 1] || "hero.png";
-heroFighter.onerror = () => { heroFighter.src = "hero.png"; };
-heroFighter.src = customImg;
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
+  const overallPhase = currentChapter * 4 + currentPhase + 1;
+  const studentName = studentNames[activeStriker - 1]
+    ? studentNames[activeStriker - 1].toUpperCase()
+    : "STUDENT #" + activeStriker;
+
+  document.getElementById("phaseIndicator").textContent = "PHASE " + (currentPhase + 1) + " / 4 (OVERALL " + overallPhase + " / 16)";
+  document.getElementById("bossName").textContent = data.boss || "[BOSS " + (currentChapter + 1) + "/4]";
+  document.getElementById("phaseTitleText").textContent = phaseObj ? phaseObj.title : "PHASE " + (currentPhase + 1);
+  document.getElementById("bossHpText").textContent = Math.max(0, Math.round(bossHp)) + "%";
+  document.getElementById("bossHpBar").style.width = Math.max(0, bossHp) + "%";
+
+  const heroFighter = document.getElementById("heroFighter");
+  if (heroFighter) {
+    const customImg = studentAvatars[activeStriker - 1] || "hero.png";
+    heroFighter.onerror = function () {
+      heroFighter.src = "hero.png";
+    };
+    heroFighter.src = customImg;
+  }
+  const fighterLabel = document.querySelector(".fighter-label");
+  if (fighterLabel) fighterLabel.textContent = studentName;
+
+  document.getElementById("studentCallout").textContent = "⚔️ ACTIVE STRIKER #" + activeStriker + ": " + studentName + " — STEP UP TO ATTACK!";
+  document.getElementById("rosterCount").textContent = "STRIKER " + activeStriker + " / 24";
 }
-const fighterLabel = document.querySelector(".fighter-label");
-if (fighterLabel) fighterLabel.textContent = studentName;
-document.getElementById("studentCallout").textContent = ⚔️ ACTIVE STRIKER #${activeStriker}: ${studentName} — STEP UP TO ATTACK!;
-document.getElementById("rosterCount").textContent = STRIKER ${activeStriker} / 24;
-}
+
 function loadQuestion() {
-const data = chapters[currentChapter];
-const phaseObj = data.phases[currentPhase];
-if (!phaseObj || !phaseObj.questions[qIndex]) {
-finishAct();
-return;
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
+  if (!phaseObj || !phaseObj.questions[qIndex]) {
+    finishAct();
+    return;
+  }
+
+  const studentName = studentNames[activeStriker - 1]
+    ? studentNames[activeStriker - 1].toUpperCase()
+    : "STUDENT #" + activeStriker;
+
+  const qObj = phaseObj.questions[qIndex];
+  const qBox = document.getElementById("questionText");
+  qBox.innerHTML =
+    '<div style="color: #00f5d4; font-size: 0.95rem; letter-spacing: 1px; margin-bottom: 6px;">⚔️ STRIKER #' +
+    activeStriker +
+    ": <strong>" +
+    studentName +
+    "</strong>'S QUESTION</div><div>" +
+    qObj.q +
+    "</div>";
+
+  const grid = document.getElementById("optionsGrid");
+  grid.innerHTML = "";
+
+  qObj.opts.forEach(function (optText, idx) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.textContent = optText;
+    btn.onclick = function () {
+      handleAttack(idx, qObj.ans, btn);
+    };
+    grid.appendChild(btn);
+  });
 }
-const studentName = studentNames[activeStriker - 1]
-? studentNames[activeStriker - 1].toUpperCase()
-: STUDENT #${activeStriker};
-const qObj = phaseObj.questions[qIndex];
-const qBox = document.getElementById("questionText");
-qBox.innerHTML = <div style="color: #00f5d4; font-size: 0.95rem; letter-spacing: 1px; margin-bottom: 6px;">⚔️ STRIKER #${activeStriker}: <strong>${studentName}</strong>'S QUESTION</div><div>${qObj.q}</div>;
-const grid = document.getElementById("optionsGrid");
-grid.innerHTML = "";
-qObj.opts.forEach((optText, idx) => {
-const btn = document.createElement("button");
-btn.type = "button";
-btn.className = "option-btn";
-btn.textContent = optText;
-btn.onclick = () => handleAttack(idx, qObj.ans, btn);
-grid.appendChild(btn);
-});
-}
+
 function handleAttack(selectedIdx, correctIdx, btnEl) {
-const allBtns = document.querySelectorAll("#optionsGrid .option-btn");
-allBtns.forEach(b => (b.disabled = true));
-const data = chapters[currentChapter];
-const phaseObj = data.phases[currentPhase];
-const totalInPhase = phaseObj.questions.length;
-const studentName = studentNames[activeStriker - 1] || Student #${activeStriker};
-const log = document.getElementById("combatLog");
-if (selectedIdx === correctIdx) {
-btnEl.classList.add("correct");
-const isLastInPhase = qIndex >= totalInPhase - 1;
-const dmg = isLastInPhase ? bossHp : Math.floor(100 / totalInPhase);
-bossHp = Math.max(0, bossHp - dmg);
-const slash = document.getElementById("slashFx");
-const popup = document.getElementById("dmgPopup");
-if (slash) {
-slash.classList.add("active");
-setTimeout(() => slash.classList.remove("active"), 400);
-}
-if (popup) {
-popup.textContent = -${dmg}% CRITICAL!;
-popup.classList.add("show");
-setTimeout(() => popup.classList.remove("show"), 700);
-}
-log.textContent = 💥 ${studentName} (#${activeStriker}) unleashed a CRITICAL SLASH for -${dmg}% HP!;
-heroXp = Math.min(100, heroXp + 4);
-document.getElementById("heroXpBar").style.width = ${heroXp}%;
-document.getElementById("playerLvl").textContent = Math.floor(heroXp / 25) + 1;
-updateBattleUI();
-setTimeout(() => {
-if (isLastInPhase) {
-showMovieModal(
-[ ${data.name} // PHASE ${currentPhase + 1} CLEARED ],
-phaseObj.cutsceneTitle || "PHASE CLEARED!",
-phaseObj.cutsceneText || "The boss mutates into its next form!",
-currentPhase < 3 ? "[ NEXT PHASE >> ]" : "[ CLAIM VICTORY BADGE >> ]",
-() => {
-if (currentPhase < 3) {
-currentPhase++;
-qIndex = 0;
-bossHp = 100;
-activeStriker++;
-const bossImg = document.getElementById("bossImg");
-if (bossImg) bossImg.className = boss-sprite phase-${currentPhase + 1};
-updateBattleUI();
-loadQuestion();
-} else {
-finishAct();
-}
-}
-);
-} else {
-qIndex++;
-activeStriker++;
-updateBattleUI();
-loadQuestion();
-}
-}, 850);
-} else {
-btnEl.classList.add("wrong");
-heroHp = Math.max(20, heroHp - 10);
-document.getElementById("heroHpBar").style.width = ${heroHp}%;
-log.textContent = ⚠️ Boss Counter-Attack! ${studentName} (#${activeStriker}), pick another strike!;
-setTimeout(() => {
-allBtns.forEach(b => {
+  const allBtns = document.querySelectorAll("#optionsGrid .option-btn");
+  allBtns.forEach(function (b) {
+    b.disabled = true;
+  });
+
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
+  const totalInPhase = phaseObj.questions.length;
+  const studentName = studentNames[activeStriker - 1] || "Student #" + activeStriker;
+  const log = document.getElementById("combatLog");
+
+  if (selectedIdx === correctIdx) {
+    btnEl.classList.add("correct");
+    const isLastInPhase = qIndex >= totalInPhase - 1;
+    const dmg = isLastInPhase ? bossHp : Math.floor(100 / totalInPhase);
+    bossHp = Math.max(0, bossHp - dmg);
+
+    const slash = document.getElementById("slashFx");
+    const popup = document.getElementById("dmgPopup");
+    if (slash) {
+      slash.classList.add("active");
+      setTimeout(function () {
+        slash.classList.remove("active");
+      }, 400);
+    }
+    if (popup) {
+      popup.textContent = "-" + dmg + "% CRITICAL!";
+      popup.classList.add("show");
+      setTimeout(function () {
+        popup.classList.remove("show");
+      }, 700);
+    }
+
+    log.textContent = "💥 " + studentName + " (#" + activeStriker + ") unleashed a CRITICAL SLASH for -" + dmg + "% HP!";
+
+    heroXp = Math.min(100, heroXp + 4);
+    document.getElementById("heroXpBar").style.width = heroXp + "%";
+    document.getElementById("playerLvl").textContent = Math.floor(heroXp / 25) + 1;
+
+    updateBattleUI();
+
+    setTimeout(function () {
+      if (isLastInPhase) {
+        showMovieModal(
+          "[ " + data.name + " // PHASE " + (currentPhase + 1) + " CLEARED ]",
+          phaseObj.cutsceneTitle || "PHASE CLEARED!",
+          phaseObj.cutsceneText || "The boss mutates into its next form!",
+          currentPhase < 3 ? "[ NEXT PHASE >> ]" : "[ CLAIM VICTORY BADGE >> ]",
+          function () {
+            if (currentPhase < 3) {
+              currentPhase++;
+              qIndex = 0;
+              bossHp = 100;
+              activeStriker++;
+              const bossImg = document.getElementById("bossImg");
+              if (bossImg) bossImg.className = "boss-sprite phase-" + (currentPhase + 1);
+              updateBattleUI();
+              loadQuestion();
+            } else {
+              finishAct();
+            }
+          }
+        );
+      } else {
+        qIndex++;
+        activeStriker++;
+        updateBattleUI();
+        loadQuestion();
+      }
+    }, 850);
+  } else {
+    btnEl.classList.add("wrong");
+    heroHp = Math.max(20, heroHp - 10);
+    document.getElementById("heroHpBar").style.width = heroHp + "%";
+    log.textContent = "⚠️ Boss Counter-Attack! " + studentName + " (#" + activeStriker + "), pick another strike!";
+setTimeout(function () {
+allBtns.forEach(function (b) {
 b.disabled = false;
 b.classList.remove("wrong");
 });
@@ -733,7 +788,7 @@ b.classList.remove("wrong");
 }
 function finishAct() {
 completedActs[currentChapter] = true;
-const slot = document.getElementById(slot${currentChapter});
+const slot = document.getElementById("slot" + currentChapter);
 if (slot) {
 slot.classList.remove("locked");
 slot.classList.add("unlocked");
@@ -747,29 +802,41 @@ document.getElementById("hubScreen").classList.add("active");
 /* =========================================================
 WIRE UP ALL BUTTONS IN INDEX.HTML
 ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function () {
 const megaBtn = document.getElementById("megaStartBtn");
-if (megaBtn) megaBtn.onclick = () => openAct(0, true);
-document.querySelectorAll(".jump-btn").forEach(btn => {
-btn.onclick = () => {
+if (megaBtn) {
+megaBtn.onclick = function () {
+openAct(0, true);
+};
+}
+document.querySelectorAll(".jump-btn").forEach(function (btn) {
+btn.onclick = function () {
 const chap = parseInt(btn.getAttribute("data-chap"), 10) || 0;
 openAct(chap, true);
 };
 });
 const prevBtn = document.getElementById("prevSlideBtn");
-if (prevBtn) prevBtn.onclick = () => changeSlide(-1);
+if (prevBtn) {
+prevBtn.onclick = function () {
+changeSlide(-1);
+};
+}
 const nextBtn = document.getElementById("nextSlideBtn");
-if (nextBtn) nextBtn.onclick = () => changeSlide(1);
+if (nextBtn) {
+nextBtn.onclick = function () {
+changeSlide(1);
+};
+}
 const theoryHubBtn = document.getElementById("theoryHubBtn");
 if (theoryHubBtn) {
-theoryHubBtn.onclick = () => {
+theoryHubBtn.onclick = function () {
 hideAllScreens();
 document.getElementById("hubScreen").classList.add("active");
 };
 }
 const reviewSlidesBtn = document.getElementById("reviewSlidesBtn");
 if (reviewSlidesBtn) {
-reviewSlidesBtn.onclick = () => {
+reviewSlidesBtn.onclick = function () {
 document.body.classList.remove("in-battle");
 hideAllScreens();
 document.getElementById("theoryScreen").classList.add("active");
