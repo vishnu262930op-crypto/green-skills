@@ -603,17 +603,14 @@ function openAct(chapIdx, showMovie) {
   } else {
     enterSlides();
   }
-}
+}S
 function setBossPhaseImage() {
   const data = chapters[currentChapter];
   const bossImg = document.getElementById("bossImg");
   if (!bossImg) return;
 
-  const baseImg = data.img || "boss" + (currentChapter + 1) + ".png";
-  const phaseObj = data.phases[currentPhase];
-  const phaseImg = (phaseObj && phaseObj.img)
-    ? phaseObj.img
-    : "boss" + (currentChapter + 1) + "_p" + (currentPhase + 1) + ".png";
+  const baseImg = (data.img || "boss" + (currentChapter + 1) + ".png") + "?v=3";
+  const phaseImg = "boss" + (currentChapter + 1) + "_p" + (currentPhase + 1) + ".png?v=3";
 
   bossImg.onerror = function () {
     bossImg.onerror = null;
