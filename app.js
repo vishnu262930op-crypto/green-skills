@@ -620,6 +620,7 @@ function setBossPhaseImage() {
   bossImg.className = "boss-sprite phase-" + (currentPhase + 1);
 }
 
+
 function startBattle() {
   currentPhase = 0;
   qIndex = 0;
@@ -659,6 +660,10 @@ function updateBattleUI() {
   document.getElementById("phaseTitleText").textContent = phaseObj ? phaseObj.title : "PHASE " + (currentPhase + 1);
   document.getElementById("bossHpText").textContent = Math.max(0, Math.round(bossHp)) + "%";
   document.getElementById("bossHpBar").style.width = Math.max(0, bossHp) + "%";
+   setBossPhaseImage();
+
+   
+;
 
   const heroFighter = document.getElementById("heroFighter");
   if (heroFighter) {
