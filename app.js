@@ -612,28 +612,24 @@ currentSlide = Math.max(0, currentSlide + dir);
 renderSlide();
 }
 /* =========================================================
-4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
-========================================================= */
-/* =========================================================
    4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
    ========================================================= */
 let activeStriker = 1;
-let completedActs = [false, false, false, false];                                                                                                                                                       
-heroHp = 100;
-heroXp = 5;
-function playCutscene(chapIdx, onDone) {
-  const data = chapters[chapIdx];
+let completedActs = [false, false, false, false];
+
+function showMovieModal(tag, title, dialogue, btnLabel, onDone) {
   const modal = document.getElementById("cutsceneModal");
   const continueBtn = document.getElementById("cutsceneContinueBtn");
 
-  if (!modal || !data) {
+  if (!modal) {
     if (onDone) onDone();
     return;
   }
 
-  document.getElementById("sceneTag").textContent = data.sceneTag || `[ ACT ${chapIdx + 1} // MOVIE SCENE ]`;
-  document.getElementById("sceneTitle").textContent = data.sceneTitle || data.title;
-  document.getElementById("sceneDialogue").textContent = data.sceneDialogue || "A new environmental threat emerges! Prepare for briefing.";
+  document.getElementById("sceneTag").textContent = tag;
+  document.getElementById("sceneTitle").textContent = title;
+  document.getElementById("sceneDialogue").textContent = dialogue;
+  if (continueBtn) continueBtn.textContent = btnLabel || "[ CONTINUE >> ]";
 
   modal.classList.add("active");
   modal.style.display = "flex";
@@ -648,7 +644,8 @@ function playCutscene(chapIdx, onDone) {
 function openAct(chapIdx, showMovie = false) {
   currentChapter = chapIdx;
   currentSlide = 0;
-  if (typeof playBgm === "function") playBgm(chapters[chapIdx].bgmMode || "briefing");
+  const data = chapters[chapIdx];
+  if (typeof playBgm === "function") playBgm(data.bgmMode || "briefing");
 
   const enterSlides = () => {
     hideAllScreens();
@@ -656,8 +653,14 @@ function openAct(chapIdx, showMovie = false) {
     if (typeof renderSlide === "function") renderSlide();
   };
 
-  if (showMovie) {
-    playCutscene(chapIdx, enterSlides);
+  if (showMovie && data.introCutscene) {
+    showMovieModal(
+      data.introCutscene.tag,
+      data.introCutscene.title,
+      data.introCutscene.dialogue,
+      "[ ENTER BRIEFING >> ]",
+      enterSlides
+    );
   } else {
     enterSlides();
   }
@@ -670,16 +673,16 @@ function startBattle() {
   activeStriker = 1;
 
   const data = chapters[currentChapter];
-  if (typeof playBgm === "function") playBgm(data.bgmMode || "battle");
+  if (typeof playBgm === "function") playBgm(data.bgmMode || "boss1");
 
   document.body.classList.add("in-battle");
   hideAllScreens();
   document.getElementById("battleScreen").classList.add("active");
 
-  document.getElementById("bossName").textContent = `[BOSS ${currentChapter + 1}] ${(data.bossName || data.title).toUpperCase()}`;
+  document.getElementById("bossName").textContent = data.boss || `[BOSS ${currentChapter + 1}/4]`;
   const bossImg = document.getElementById("bossImg");
   if (bossImg) {
-    bossImg.src = data.bossImg || `boss${currentChapter + 1}.png`;
+    bossImg.src = data.img || `boss${currentChapter + 1}.png`;
     bossImg.className = "boss-sprite phase-1";
   }
 
@@ -694,25 +697,29 @@ function buildRosterBar() {
   bar.innerHTML = "";
   for (let i = 1; i <= 24; i++) {
     const chip = document.createElement("span");
+    const name = (typeof studentNames !== "undefined" && studentNames[i - 1]) ? studentNames[i - 1] : `Student ${i}`;
     chip.className = "roster-chip" + (i === activeStriker ? " active" : "");
     chip.id = `strikerChip${i}`;
-    chip.textContent = `#${i}`;
+    chip.textContent = `#${i} ${name}`;
     bar.appendChild(chip);
   }
 }
 
 function updateBattleUI() {
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
   const overallPhase = currentChapter * 4 + currentPhase + 1;
+  const studentName = (typeof studentNames !== "undefined" && studentNames[activeStriker - 1])
+    ? studentNames[activeStriker - 1].toUpperCase()
+    : `STUDENT #${activeStriker}`;
+
   document.getElementById("phaseIndicator").textContent = `PHASE ${currentPhase + 1} / 4 (OVERALL ${overallPhase} / 16)`;
+  document.getElementById("bossName").textContent = data.boss || `[BOSS ${currentChapter + 1}/4]`;
+  document.getElementById("phaseTitleText").textContent = phaseObj ? phaseObj.title : `PHASE ${currentPhase + 1}`;
   document.getElementById("bossHpText").textContent = `${Math.max(0, Math.round(bossHp))}%`;
   document.getElementById("bossHpBar").style.width = `${Math.max(0, bossHp)}%`;
 
-  const data = chapters[currentChapter];
-  const phaseObj = data.phases ? data.phases[currentPhase] : null;
-  document.getElementById("phaseTitleText").textContent =
-    phaseObj?.phaseTitle || `PHASE ${currentPhase + 1}: CALAMITY SURGE`;
-
-  document.getElementById("studentCallout").textContent = `⚔️ ACTIVE STRIKER: STUDENT #${activeStriker} — STEP UP TO ATTACK!`;
+  document.getElementById("studentCallout").textContent = `⚔️ ACTIVE STRIKER #${activeStriker}: ${studentName} — STEP UP TO ATTACK!`;
   document.getElementById("rosterCount").textContent = `STRIKER ${activeStriker} / 24`;
 
   for (let i = 1; i <= 24; i++) {
@@ -723,46 +730,46 @@ function updateBattleUI() {
   }
 }
 
-function getActQuestions() {
-  const data = chapters[currentChapter];
-  if (data.phases && Array.isArray(data.phases)) {
-    return data.phases.flatMap(p => p.questions || []);
-  }
-  return data.questions || [];
-}
-
 function loadQuestion() {
-  const allQuestions = getActQuestions();
-  const q = allQuestions[qIndex % allQuestions.length];
-  if (!q) {
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
+  if (!phaseObj || !phaseObj.questions[qIndex]) {
     finishAct();
     return;
   }
 
-  document.getElementById("questionText").textContent = q.q || q.question;
+  const qObj = phaseObj.questions[qIndex];
+  document.getElementById("questionText").textContent = qObj.q;
+
   const grid = document.getElementById("optionsGrid");
   grid.innerHTML = "";
 
-  (q.options || []).forEach((opt, idx) => {
+  qObj.opts.forEach((optText, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "option-btn";
-    btn.textContent = opt;
-    btn.onclick = () => handleAttack(idx, q.answer, btn);
+    btn.textContent = optText;
+    btn.onclick = () => handleAttack(idx, qObj.ans, btn);
     grid.appendChild(btn);
   });
 }
 
-function handleAttack(selectedIdx, correctVal, btnEl) {
+function handleAttack(selectedIdx, correctIdx, btnEl) {
   const allBtns = document.querySelectorAll("#optionsGrid .option-btn");
   allBtns.forEach(b => (b.disabled = true));
 
-  const isCorrect = selectedIdx === correctVal || btnEl.textContent === correctVal;
+  const data = chapters[currentChapter];
+  const phaseObj = data.phases[currentPhase];
+  const totalInPhase = phaseObj.questions.length;
+  const studentName = (typeof studentNames !== "undefined" && studentNames[activeStriker - 1])
+    ? studentNames[activeStriker - 1]
+    : `Student #${activeStriker}`;
   const log = document.getElementById("combatLog");
 
-  if (isCorrect) {
+  if (selectedIdx === correctIdx) {
     btnEl.classList.add("correct");
-    const dmg = activeStriker === 24 ? bossHp : Math.ceil(100 / 6);
+    const isLastInPhase = qIndex >= totalInPhase - 1;
+    const dmg = isLastInPhase ? bossHp : Math.floor(100 / totalInPhase);
     bossHp = Math.max(0, bossHp - dmg);
 
     // Visual slash & damage popup
@@ -778,38 +785,54 @@ function handleAttack(selectedIdx, correctVal, btnEl) {
       setTimeout(() => popup.classList.remove("show"), 700);
     }
 
-    log.textContent = `💥 STUDENT #${activeStriker} landed a CRITICAL HIT for ${dmg}% damage!`;
+    log.textContent = `💥 ${studentName} (#${activeStriker}) unleashed a CRITICAL SLASH for -${dmg}% HP!`;
 
-    // Advance phase every 6 students
-    const nextPhase = Math.min(3, Math.floor(activeStriker / 6));
-    if (nextPhase !== currentPhase) {
-      currentPhase = nextPhase;
-      const bossImg = document.getElementById("bossImg");
-      if (bossImg) bossImg.className = `boss-sprite phase-${currentPhase + 1}`;
+    // Update Squad XP & Level
+    if (typeof heroXp !== "undefined") {
+      heroXp = Math.min(100, heroXp + 4);
+      document.getElementById("heroXpBar").style.width = `${heroXp}%`;
+      document.getElementById("playerLvl").textContent = Math.floor(heroXp / 25) + 1;
     }
-
-    // Update Hero XP
-    heroXp = Math.min(100, heroXp + 4);
-    document.getElementById("heroXpBar").style.width = `${heroXp}%`;
-    document.getElementById("playerLvl").textContent = Math.floor(heroXp / 25) + 1;
 
     updateBattleUI();
 
     setTimeout(() => {
-      if (activeStriker >= 24 || bossHp <= 0) {
-        finishAct();
+      if (isLastInPhase) {
+        // Show phase transition cutscene
+        showMovieModal(
+          `[ ${data.name} // PHASE ${currentPhase + 1} CLEARED ]`,
+          phaseObj.cutsceneTitle || "PHASE CLEARED!",
+          phaseObj.cutsceneText || "The boss mutates into its next form!",
+          currentPhase < 3 ? "[ NEXT PHASE >> ]" : "[ CLAIM VICTORY BADGE >> ]",
+          () => {
+            if (currentPhase < 3) {
+              currentPhase++;
+              qIndex = 0;
+              bossHp = 100;
+              activeStriker++;
+              const bossImg = document.getElementById("bossImg");
+              if (bossImg) bossImg.className = `boss-sprite phase-${currentPhase + 1}`;
+              updateBattleUI();
+              loadQuestion();
+            } else {
+              finishAct();
+            }
+          }
+        );
       } else {
-        activeStriker++;
         qIndex++;
+        activeStriker++;
         updateBattleUI();
         loadQuestion();
       }
     }, 850);
   } else {
     btnEl.classList.add("wrong");
-    heroHp = Math.max(20, heroHp - 10);
-    document.getElementById("heroHpBar").style.width = `${heroHp}%`;
-    log.textContent = `⚠️ Counter-attack! Student #${activeStriker}, try again!`;
+    if (typeof heroHp !== "undefined") {
+      heroHp = Math.max(20, heroHp - 10);
+      document.getElementById("heroHpBar").style.width = `${heroHp}%`;
+    }
+    log.textContent = `⚠️ Boss Counter-Attack! ${studentName} (#${activeStriker}), pick another strike!`;
 
     setTimeout(() => {
       allBtns.forEach(b => {
