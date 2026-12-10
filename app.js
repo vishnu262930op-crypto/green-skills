@@ -618,10 +618,9 @@ renderSlide();
    4-PHASE (100% -> 0% EACH) & 24-STUDENT COMBAT SYSTEM
    ========================================================= */
 let activeStriker = 1;
-let completedActs = [false, false, false, false];
-let heroHp = 100;
-let heroXp = 5;
-
+let completedActs = [false, false, false, false];                                                                                                                                                       
+heroHp = 100;
+heroXp = 5;
 function playCutscene(chapIdx, onDone) {
   const data = chapters[chapIdx];
   const modal = document.getElementById("cutsceneModal");
