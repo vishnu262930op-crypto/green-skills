@@ -649,22 +649,22 @@ function updateBattleUI() {
   document.getElementById("bossHpText").textContent = Math.max(0, Math.round(bossHp)) + "%";
   document.getElementById("bossHpBar").style.width = Math.max(0, bossHp) + "%";
 
-    const heroFighter = document.getElementById("heroFighter");
+     const heroFighter = document.getElementById("heroFighter");
   if (heroFighter) {
     const customImg = studentAvatars[activeStriker - 1] || "hero.png";
     heroFighter.onerror = function () {
       heroFighter.src = "hero.png";
     };
     heroFighter.src = customImg;
-    heroFighter.style.width = "260px";
-    heroFighter.style.height = "auto";
-    heroFighter.style.maxHeight = "340px";
-    heroFighter.style.maxWidth = "none";
+    heroFighter.style.width = "420px";
+    heroFighter.style.height = "236px";
+    heroFighter.style.maxWidth = "46vw";
+    heroFighter.style.maxHeight = "none";
     heroFighter.style.objectFit = "contain";
-    heroFighter.style.borderRadius = "16px";
-    heroFighter.style.border = "3px solid #00f5d4";
+    heroFighter.style.borderRadius = "14px";
+    heroFighter.style.border = "2px solid #00f5d4";
     heroFighter.style.boxShadow = "0 0 28px rgba(0, 245, 212, 0.55)";
-    heroFighter.style.background = "rgba(5, 12, 24, 0.7)";
+    heroFighter.style.background = "rgba(5, 12, 24, 0.85)";
   }
 
   const fighterLabel = document.querySelector(".fighter-label");
