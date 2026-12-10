@@ -605,20 +605,22 @@ function openAct(chapIdx, showMovie) {
   }
 }
 function setBossPhaseImage() {
-  const data = chapters[currentChapter];
   const bossImg = document.getElementById("bossImg");
   if (!bossImg) return;
 
-  const baseImg = (data.img || "boss" + (currentChapter + 1) + ".png") + "?v=3";
-  const phaseImg = "boss" + (currentChapter + 1) + "_p" + (currentPhase + 1) + ".png?v=3";
+  const chapNum = currentChapter + 1;
+  const phaseNum = currentPhase + 1;
+  const phaseImg = "boss" + chapNum + "_p" + phaseNum + ".png?v=5";
+  const fallbackImg = "boss" + chapNum + ".png?v=5";
 
   bossImg.onerror = function () {
     bossImg.onerror = null;
-    bossImg.src = baseImg;
+    bossImg.src = fallbackImg;
   };
   bossImg.src = phaseImg;
-  bossImg.className = "boss-sprite phase-" + (currentPhase + 1);
+  bossImg.className = "boss-sprite phase-" + phaseNum;
 }
+
 
 
 function startBattle() {
