@@ -610,8 +610,8 @@ function setBossPhaseImage() {
 
   const chapNum = currentChapter + 1;
   const phaseNum = currentPhase + 1;
-  const phaseImg = "boss" + chapNum + "_p" + phaseNum + ".png?v=5";
-  const fallbackImg = "boss" + chapNum + ".png?v=5";
+  const phaseImg = "boss" + chapNum + "_p" + phaseNum + ".png?v=10";
+  const fallbackImg = "boss" + chapNum + ".png?v=10";
 
   bossImg.onerror = function () {
     bossImg.onerror = null;
@@ -619,7 +619,19 @@ function setBossPhaseImage() {
   };
   bossImg.src = phaseImg;
   bossImg.className = "boss-sprite phase-" + phaseNum;
+
+  const phaseAuras = [
+    { border: "2px solid #ff9f1c", shadow: "0 0 22px rgba(255, 159, 28, 0.55)", filter: "none" },
+    { border: "3px solid #00f5d4", shadow: "0 0 30px rgba(0, 245, 212, 0.85)", filter: "hue-rotate(65deg) saturate(1.4)" },
+    { border: "3px solid #c77dff", shadow: "0 0 35px rgba(199, 125, 255, 0.9)", filter: "hue-rotate(250deg) saturate(1.6) contrast(1.1)" },
+    { border: "3px solid #ff003c", shadow: "0 0 42px rgba(255, 0, 60, 1)", filter: "saturate(1.9) contrast(1.2) brightness(1.1)" }
+  ];
+  const aura = phaseAuras[currentPhase] || phaseAuras[0];
+  bossImg.style.border = aura.border;
+  bossImg.style.boxShadow = aura.shadow;
+  bossImg.style.filter = aura.filter;
 }
+
 
 function startBattle() {
   currentPhase = 0;
