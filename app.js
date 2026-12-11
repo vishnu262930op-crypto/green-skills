@@ -483,7 +483,11 @@ let activeStriker = 1;
 let completedActs = [false, false, false, false];
 let heroHp = 100;
 let heroXp = 5;
-
+function hideAllScreens() {
+  document.querySelectorAll(".screen").forEach(function (s) {
+    s.classList.remove("active");
+  });
+}
 let bgmEnabled = true;
 const bgmAudio = new Audio("bgm.mp3");
 bgmAudio.loop = true;
