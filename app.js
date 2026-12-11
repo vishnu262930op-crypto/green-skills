@@ -485,19 +485,38 @@ let heroHp = 100;
 let heroXp = 5;
 
 let bgmEnabled = true;
-let audioCtx = null;
+const bgmAudio = new Audio("bgm.mp3");
+bgmAudio.loop = true;
+bgmAudio.volume = 0.32;
 
-function hideAllScreens() {
-  document.querySelectorAll(".screen").forEach(function (s) {
-    s.classList.remove("active");
-  });
+const sfxMap = {
+  slash: new Audio("slash.mp3"),
+  phase: new Audio("phase.mp3")
+};
+
+function playSfx(name) {
+  if (!bgmEnabled || !sfxMap[name]) return;
+  try {
+    const sfx = sfxMap[name];
+    sfx.currentTime = 0;
+    sfx.volume = name === "phase" ? 0.95 : 0.85;
+
+    if (name === "phase") {
+      bgmAudio.volume = 0.10;
+      setTimeout(function () {
+        if (bgmEnabled) bgmAudio.volume = 0.32;
+      }, 2800);
+    }
+
+    sfx.play().catch(function () {});
+  } catch (e) {}
 }
 
-function playBgm(mode) {
+function playBgm() {
   if (!bgmEnabled) return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    bgmAudio.volume = 0.32;
+    bgmAudio.play().catch(function () {});
   } catch (e) {}
 }
 
@@ -505,6 +524,11 @@ function toggleBgm() {
   bgmEnabled = !bgmEnabled;
   const btn = document.getElementById("bgmToggle");
   if (btn) btn.textContent = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+  if (bgmEnabled) {
+    playBgm();
+  } else {
+    bgmAudio.pause();
+  }
 }
 
 function renderSlide() {
