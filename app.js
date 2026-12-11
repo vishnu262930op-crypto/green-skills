@@ -788,6 +788,7 @@ function handleAttack(selectedIdx, correctIdx, btnEl) {
 
   if (selectedIdx === correctIdx) {
     btnEl.classList.add("correct");
+         playSfx("slash");
     const isLastInPhase = qIndex >= totalInPhase - 1;
     const dmg = isLastInPhase ? bossHp : Math.floor(100 / totalInPhase);
     bossHp = Math.max(0, bossHp - dmg);
@@ -818,6 +819,7 @@ function handleAttack(selectedIdx, correctIdx, btnEl) {
 
     setTimeout(function () {
       if (isLastInPhase) {
+         playSfx("phase");
         showMovieModal(
           "[ " + data.name + " // PHASE " + (currentPhase + 1) + " CLEARED ]",
           phaseObj.cutsceneTitle || "PHASE CLEARED!",
